@@ -1,0 +1,5078 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#06112e" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Clock 14 runs beside your official ELD to give US interstate property-carrying drivers an at-a-glance hours of service dial, sleeper-split planner, multi-load week planning, and offline exception checks." />
+  <title>Clock 14 — Hours of Service: Keep Your ELD. Plan the Road.</title>
+  <meta property="og:title" content="Clock 14 — Hours of Service: Keep Your ELD. Plan the Road." />
+  <meta property="og:description" content="Clock 14 runs beside your official ELD to give US interstate property-carrying drivers an at-a-glance hours of service dial, sleeper-split planner, multi-load week planning, and offline exception checks." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://hossandbox.github.io/" />
+  <meta property="og:image" content="icon-512.png" />
+  <link rel="icon" href="./icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    /* =========================================================================
+       CLOCK 14 LANDING PAGE — NIGHT CAB INSTRUMENT DESIGN SYSTEM
+       Tokens aligned with the Clock 14 app:
+         FIELD   Deep navy (#06112e -> #050e26), raised top-lit cards (#0d2a64)
+         BEZEL   Luminous cyan-blue (#5ccbea) for rings, ticks, focus, glow
+         FACE    Royal blue (#1857c8) for primary commit buttons
+         HAND    Signal orange (#ff7a1f) reserved strictly for NOW / live tip
+         STATUS  Drive green (#3ee08f), Warn amber (#ffbd4a), Sleeper (#b09cff), Bad (#ff6b6b)
+       ========================================================================= */
+    :root {
+      --bg: #06112e;
+      --bg-deep: #040b1f;
+      --panel: #0b1a3c;
+      --panel2: #11244d;
+      --surface-hi: #102352;
+      --raised-hi: #0d2a64;
+      --screen: #06122f;
+      --line: #1f3768;
+      --line-soft: rgba(92, 203, 234, 0.16);
+      --tick: #34508a;
+
+      --text: #eef5fd;
+      --muted: #a3b6d4;
+      --subtle: #7e96bd;
+
+      --ring: #5ccbea;
+      --accent: #5ccbea;
+      --accent-solid: #1857c8;
+      --link: #8fdcf4;
+      --hand: #ff7a1f;
+
+      --good: #3ee08f;
+      --warn: #ffbd4a;
+      --bad: #ff6b6b;
+      --sb: #b09cff;
+
+      --tint-ring: rgba(92, 203, 234, 0.11);
+      --tint-good: rgba(62, 224, 143, 0.12);
+      --tint-warn: rgba(255, 189, 74, 0.14);
+      --tint-bad: rgba(255, 107, 107, 0.13);
+      --tint-sb: rgba(176, 156, 255, 0.14);
+
+      --edge-hi: rgba(160, 215, 255, 0.11);
+      --glow: rgba(92, 203, 234, 0.48);
+      --glow-soft: rgba(92, 203, 234, 0.18);
+      --hand-glow: rgba(255, 122, 31, 0.65);
+      --dial-track: #142a57;
+      --drop: rgba(0, 4, 20, 0.6);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+      --r-sm: 10px;
+      --r-md: 16px;
+      --r-lg: 22px;
+      --r-xl: 28px;
+      --r-pill: 999px;
+
+      --scroll-p: 0;
+      --container: 1160px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(110% 50% at 50% 0%, #0d2559 0%, #06112e 42%, #050d24 100%);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.55;
+      padding-top: 66px;
+      position: relative;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--link);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: rgba(143, 220, 244, 0.45);
+      text-underline-offset: 3px;
+      transition: color 160ms ease, text-decoration-color 160ms ease;
+    }
+
+    .ext-link:hover {
+      color: var(--text);
+      text-decoration-color: var(--ring);
+    }
+
+    .ext-link--card {
+      align-self: flex-start;
+      font-size: 13px;
+    }
+
+    .scope-link {
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--ring);
+      outline-offset: 3px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================================
+       AMBIENT CAB BACKDROP & PARALLAX HIGHWAY GRID
+       ========================================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      will-change: transform;
+    }
+
+    .ambient-orb--top {
+      width: 720px;
+      height: 460px;
+      top: -160px;
+      left: 50%;
+      transform: translate3d(-50%, calc(var(--scroll-p) * -90px), 0);
+      background: radial-gradient(circle, rgba(24, 87, 200, 0.34) 0%, rgba(92, 203, 234, 0.12) 45%, transparent 72%);
+    }
+
+    .ambient-orb--side {
+      width: 520px;
+      height: 520px;
+      top: 42vh;
+      right: -180px;
+      transform: translate3d(0, calc(var(--scroll-p) * -140px), 0);
+      background: radial-gradient(circle, rgba(92, 203, 234, 0.11) 0%, transparent 68%);
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(92, 203, 234, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(92, 203, 234, 0.032) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 85% 60% at 50% 18%, #000 10%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 60% at 50% 18%, #000 10%, transparent 80%);
+    }
+
+    /* Top scroll progress rail with signal-orange NOW tip */
+    .scroll-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 100;
+      background: rgba(31, 55, 104, 0.45);
+      pointer-events: none;
+    }
+
+    .scroll-rail__fill {
+      height: 100%;
+      width: calc(var(--scroll-p) * 100%);
+      background: linear-gradient(90deg, var(--accent-solid), var(--ring));
+      box-shadow: 0 0 10px var(--glow);
+      position: relative;
+      transition: width 60ms linear;
+    }
+
+    .scroll-rail__fill::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: -2px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--hand);
+      box-shadow: 0 0 8px var(--hand-glow);
+    }
+
+    /* =========================================================================
+       LAYOUT & CONTAINER
+       ========================================================================= */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    section {
+      position: relative;
+      padding: 68px 0;
+      scroll-margin-top: 76px;
+    }
+
+    .section-head {
+      margin-bottom: 32px;
+      max-width: 680px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ring);
+      margin-bottom: 12px;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 3px;
+      height: 13px;
+      border-radius: 2px;
+      background: var(--ring);
+      box-shadow: 0 0 8px var(--glow);
+      flex: none;
+    }
+
+    .kicker--good {
+      color: var(--good);
+    }
+
+    .kicker--good::before {
+      background: var(--good);
+      box-shadow: 0 0 8px rgba(62, 224, 143, 0.55);
+    }
+
+    .kicker--warn {
+      color: var(--warn);
+    }
+
+    .kicker--warn::before {
+      background: var(--warn);
+      box-shadow: 0 0 8px rgba(255, 189, 74, 0.55);
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+    }
+
+    .lead {
+      margin: 14px 0 0;
+      font-size: clamp(16px, 2.3vw, 19px);
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       STICKY CAB NAVIGATION
+       ========================================================================= */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(6, 17, 46, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent 5%, rgba(92, 203, 234, 0.55) 50%, transparent 95%);
+    }
+
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 66px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      flex: none;
+    }
+
+    .brand__icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(92, 203, 234, 0.35);
+      box-shadow: 0 0 14px rgba(92, 203, 234, 0.22);
+      flex: none;
+    }
+
+    .brand__clock {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: var(--screen);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .brand__clock::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--hand);
+      box-shadow: 0 0 8px var(--hand-glow);
+      animation: pulse-now 2.2s ease-in-out infinite;
+    }
+
+    .nav__links {
+      display: none;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav__links a {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: color 160ms ease;
+    }
+
+    .nav__links a:hover {
+      color: var(--text);
+    }
+
+    /* =========================================================================
+       BUTTONS (48px–56px DRIVER-READY TAP TARGETS)
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 0 24px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #142a58, #0c1c41);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 6px 18px var(--drop);
+      transition: transform 150ms ease, box-shadow 180ms ease, border-color 180ms ease, filter 160ms ease;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(92, 203, 234, 0.55);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 10px 26px var(--drop), 0 0 18px rgba(92, 203, 234, 0.16);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn--primary {
+      background: linear-gradient(180deg, #2568df 0%, #1857c8 55%, #1246a8 100%);
+      border-color: rgba(92, 203, 234, 0.65);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 2px 0 #081845,
+        0 10px 28px rgba(24, 87, 200, 0.45),
+        0 0 22px rgba(92, 203, 234, 0.26);
+    }
+
+    .btn--primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.2) 50%, transparent 80%);
+      transform: skewX(-18deg);
+      animation: sheen 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .btn--primary:hover {
+      filter: brightness(1.07);
+      border-color: var(--ring);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 2px 0 #081845,
+        0 14px 34px rgba(24, 87, 200, 0.58),
+        0 0 30px rgba(92, 203, 234, 0.42);
+    }
+
+    .btn--sm {
+      min-height: 44px;
+      padding: 0 16px;
+      font-size: 14px;
+      border-radius: 11px;
+    }
+
+    .btn--lg {
+      min-height: 58px;
+      padding: 0 28px;
+      font-size: 17px;
+      border-radius: 16px;
+    }
+
+    /* =========================================================================
+       HERO SECTION — POSITIONING + LIVE INTERACTIVE CLOCK 14 INSTRUMENT
+       ========================================================================= */
+    .hero {
+      padding: 22px 0 58px;
+    }
+
+    .hero__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .hero__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: var(--r-pill);
+      background: linear-gradient(180deg, rgba(16, 35, 82, 0.9), rgba(11, 26, 60, 0.9));
+      border: 1px solid rgba(92, 203, 234, 0.38);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 0 18px rgba(92, 203, 234, 0.14);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    .hero__badge-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--hand);
+      box-shadow: 0 0 10px var(--hand-glow);
+      flex: none;
+      animation: pulse-now 2s ease-in-out infinite;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 7.2vw, 52px);
+      font-weight: 900;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+
+    .hero h1 .accent-text {
+      color: var(--ring);
+      text-shadow: 0 0 32px rgba(92, 203, 234, 0.28);
+    }
+
+    .hero__sub {
+      margin: 18px 0 0;
+      font-size: clamp(17px, 2.4vw, 20px);
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .hero__sub strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .hero__callout {
+      margin-top: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: var(--r-md);
+      background: rgba(6, 18, 47, 0.78);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--ring);
+      max-width: 560px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .hero__callout strong {
+      color: var(--text);
+    }
+
+    .hero__callout svg {
+      flex: none;
+      margin-top: 2px;
+      color: var(--ring);
+    }
+
+    .hero__actions {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero__actions .btn {
+      flex: 1 1 210px;
+    }
+
+    .hero__meta {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .hero__meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(6, 18, 47, 0.72);
+      border: 1px solid rgba(31, 55, 104, 0.8);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       HERO INSTRUMENT HOUSING — MACHINED CAB DIAL + SEGMENTED LED METERS
+       ========================================================================= */
+    .instrument-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      perspective: 1100px;
+    }
+
+    .instrument-glow {
+      position: absolute;
+      inset: 6% 4%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(92, 203, 234, 0.24) 0%, rgba(24, 87, 200, 0.16) 45%, transparent 72%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .instrument {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background:
+        radial-gradient(110% 62% at 50% 0%, rgba(13, 42, 100, 0.85) 0%, transparent 62%),
+        linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      border: 1px solid rgba(92, 203, 234, 0.26);
+      border-radius: var(--r-xl);
+      padding: 18px 18px 20px;
+      box-shadow:
+        inset 0 1px 0 rgba(160, 215, 255, 0.18),
+        inset 0 0 0 5px var(--panel),
+        inset 0 0 0 6px var(--line),
+        0 24px 60px rgba(0, 4, 20, 0.72),
+        0 0 40px rgba(92, 203, 234, 0.1);
+      transition: transform 220ms ease-out;
+      will-change: transform;
+    }
+
+    .instrument__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: var(--r-pill);
+      background: linear-gradient(180deg, #142a58, #0c1c41);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 6px var(--drop);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--good);
+      box-shadow: 0 0 10px rgba(62, 224, 143, 0.75);
+    }
+
+    .instrument__tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .instrument__tag::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--hand);
+      box-shadow: 0 0 7px var(--hand-glow);
+    }
+
+    /* Mode Switcher Keys */
+    .dial-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--screen);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 2px 6px rgba(0, 4, 20, 0.65);
+    }
+
+    .dial-tab {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 4px;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .dial-tab:hover {
+      color: var(--text);
+    }
+
+    .dial-tab[aria-pressed="true"] {
+      background: linear-gradient(180deg, #163066, #0f234d);
+      color: var(--text);
+      border-color: rgba(92, 203, 234, 0.52);
+      box-shadow: inset 0 1px 0 rgba(160, 215, 255, 0.16), 0 0 14px rgba(92, 203, 234, 0.2);
+    }
+
+    /* Real 270-degree Clock 14 Dial */
+    .dial-box {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 0.92;
+      margin: 2px auto 6px;
+    }
+
+    .dial-box svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .dial-track {
+      fill: none;
+      stroke: var(--dial-track);
+      stroke-linecap: round;
+    }
+
+    .dial-ticks line {
+      stroke: var(--tick);
+      stroke-linecap: round;
+      transition: stroke 260ms ease;
+    }
+
+    .dial-ticks line.lit {
+      stroke: rgba(92, 203, 234, 0.72);
+    }
+
+    .dial-fill {
+      fill: none;
+      stroke: var(--ring);
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px var(--glow));
+      transition: stroke 250ms ease;
+    }
+
+    .dial-cap {
+      fill: var(--hand);
+      filter: drop-shadow(0 0 8px var(--hand-glow));
+    }
+
+    .dial-cap-halo {
+      fill: rgba(255, 122, 31, 0.28);
+      animation: pulse-halo 2.2s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .dial-scale {
+      fill: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .dial-center {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      transform: translate(-50%, -50%);
+      width: 76%;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .dial-center__label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dial-center__time {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(48px, 11.5vw, 58px);
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-top: 4px;
+      text-shadow: 0 0 26px rgba(92, 203, 234, 0.24);
+    }
+
+    .dial-center__stop {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ring);
+    }
+
+    .limit-plate {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      background: var(--screen);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 2px 6px rgba(0, 4, 20, 0.72);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .limit-plate__note {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Segmented LED Meter Bars (direct Clock 14 visual signature) */
+    .meters {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: linear-gradient(180deg, rgba(16, 35, 82, 0.72), rgba(11, 26, 60, 0.9));
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 13px;
+      box-shadow: inset 0 1px 0 var(--edge-hi);
+    }
+
+    .meter {
+      display: grid;
+      grid-template-columns: 98px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meter__label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 200ms ease;
+    }
+
+    .meter.is-on .meter__label {
+      color: var(--text);
+    }
+
+    .meter__bar {
+      position: relative;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--panel2);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 4, 20, 0.7);
+    }
+
+    .meter__fill {
+      display: block;
+      height: 100%;
+      border-radius: 2px;
+      background: var(--subtle);
+      transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms ease, box-shadow 220ms ease;
+    }
+
+    .meter.is-on .meter__fill {
+      background: var(--ring);
+      box-shadow: 0 0 10px var(--glow);
+    }
+
+    .meter__bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent 0 10px, var(--panel) 10px 12px);
+      pointer-events: none;
+    }
+
+    .meter__val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .instrument__hint {
+      margin: 10px 0 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    /* =========================================================================
+       SECTION 2: RUNS BESIDE YOUR ELD (CO-PILOT POSITIONING)
+       ========================================================================= */
+    .companion-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      position: relative;
+    }
+
+    .panel-card {
+      background: linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 24px 22px;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 14px 32px var(--drop);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-card--highlight {
+      border-color: rgba(92, 203, 234, 0.45);
+      background:
+        radial-gradient(120% 85% at 100% 0%, rgba(24, 87, 200, 0.28) 0%, transparent 58%),
+        linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      box-shadow: inset 0 1px 0 rgba(160, 215, 255, 0.16), 0 0 0 1px rgba(92, 203, 234, 0.12), 0 16px 36px var(--drop);
+    }
+
+    .panel-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-card__title {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--screen);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pill-tag--ring {
+      color: var(--ring);
+      border-color: rgba(92, 203, 234, 0.45);
+      background: var(--tint-ring);
+    }
+
+    .pill-tag--good {
+      color: var(--good);
+      border-color: rgba(62, 224, 143, 0.45);
+      background: var(--tint-good);
+    }
+
+    .check-list {
+      list-style: none;
+      margin: 16px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .check-list li strong {
+      color: var(--text);
+    }
+
+    .check-list svg {
+      flex: none;
+      margin-top: 3px;
+    }
+
+    .companion-plus {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .companion-plus__badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, var(--raised-hi), var(--screen));
+      border: 2px solid var(--ring);
+      color: var(--ring);
+      font-size: 24px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(92, 203, 234, 0.3);
+    }
+
+    .trust-strip {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .trust-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--r-md);
+      background: rgba(6, 18, 47, 0.78);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .trust-pill span {
+      color: var(--muted);
+      font-weight: 500;
+      display: block;
+      font-size: 13px;
+    }
+
+    .ring-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 38%, var(--surface-hi), var(--screen) 76%);
+      border: 2px solid var(--ring);
+      color: var(--ring);
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: inset 0 0 0 2px rgba(238, 245, 253, 0.12), 0 0 14px -2px var(--glow);
+    }
+
+    .ring-icon--good {
+      border-color: var(--good);
+      color: var(--good);
+      box-shadow: inset 0 0 0 2px rgba(238, 245, 253, 0.1), 0 0 14px -2px rgba(62, 224, 143, 0.45);
+    }
+
+    .ring-icon--warn {
+      border-color: var(--warn);
+      color: var(--warn);
+      box-shadow: inset 0 0 0 2px rgba(238, 245, 253, 0.1), 0 0 14px -2px rgba(255, 189, 74, 0.4);
+    }
+
+    /* =========================================================================
+       SECTION 3: ELD PHOTO READ — ANIMATED ON-DEVICE SCANNER
+       ========================================================================= */
+    .photo-read {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+      background:
+        radial-gradient(95% 75% at 0% 0%, rgba(13, 42, 100, 0.65) 0%, transparent 60%),
+        linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      border: 1px solid rgba(92, 203, 234, 0.25);
+      border-radius: var(--r-xl);
+      padding: 26px 20px;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 20px 44px var(--drop);
+    }
+
+    .scanner-frame {
+      position: relative;
+      background: var(--screen);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      overflow: hidden;
+      box-shadow: inset 0 4px 16px rgba(0, 4, 20, 0.8);
+    }
+
+    /* Viewfinder corner brackets */
+    .scanner-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--ring);
+      border-style: solid;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .scanner-corner--tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; border-top-left-radius: 5px; }
+    .scanner-corner--tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; border-top-right-radius: 5px; }
+    .scanner-corner--bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; border-bottom-left-radius: 5px; }
+    .scanner-corner--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; border-bottom-right-radius: 5px; }
+
+    .scanner-beam {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 14%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--ring) 20%, #ffffff 50%, var(--ring) 80%, transparent);
+      box-shadow: 0 0 18px 3px rgba(92, 203, 234, 0.65);
+      animation: scan-sweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .scanner-beam::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      background: linear-gradient(180deg, transparent, rgba(92, 203, 234, 0.14));
+    }
+
+    .scanner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .scanner-head .locked {
+      color: var(--good);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .scanner-head .locked::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--good);
+      box-shadow: 0 0 8px rgba(62, 224, 143, 0.8);
+    }
+
+    .eld-clocks {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .eld-clock-tile {
+      background: rgba(11, 26, 60, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      transition: border-color 300ms ease, box-shadow 300ms ease;
+    }
+
+    .eld-clock-tile.is-scanned {
+      border-color: rgba(92, 203, 234, 0.65);
+      box-shadow: 0 0 14px rgba(92, 203, 234, 0.22);
+    }
+
+    .eld-clock-tile__k {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .eld-clock-tile__v {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-top: 3px;
+    }
+
+    .scanner-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ring);
+    }
+
+    .scanner-foot .local-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--good);
+    }
+
+    /* =========================================================================
+       SECTION 4: FREE FOREVER — 4 CORE TOOLS + INTERACTIVE SPLIT LAB DEMO
+       ========================================================================= */
+    .free-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 22px 20px;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 12px 28px var(--drop);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(92, 203, 234, 0.42);
+      transform: translateY(-2px);
+    }
+
+    .feature-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .feature-card h3 {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    /* Interactive Mini Split Lab inside Free Forever */
+    .split-demo {
+      margin-top: 4px;
+      background: var(--screen);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+      box-shadow: inset 0 2px 6px rgba(0, 4, 20, 0.7);
+    }
+
+    .split-demo__bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .split-toggle {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .split-toggle button {
+      min-height: 36px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .split-toggle button[aria-pressed="true"] {
+      background: var(--panel2);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(92, 203, 234, 0.5);
+    }
+
+    .split-demo__gain {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--good);
+    }
+
+    .split-timeline {
+      display: flex;
+      height: 16px;
+      border-radius: 6px;
+      overflow: hidden;
+      gap: 2px;
+      background: var(--panel);
+    }
+
+    .split-seg {
+      height: 100%;
+      transition: flex-grow 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .split-seg--drive { background: var(--good); }
+    .split-seg--sb { background: var(--sb); }
+    .split-seg--off { background: var(--ring); }
+
+    .split-legend {
+      margin-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .split-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .split-legend i {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Exception chips inside "Can I Legally Use It?" */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--screen);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--good);
+    }
+
+    .free-banner {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: var(--r-md);
+      background: var(--tint-good);
+      border: 1px solid rgba(62, 224, 143, 0.38);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* =========================================================================
+       SECTION 5: PLAN TOOLS — MY WEEK CAPSTONE + SPOTLIGHT RACK
+       ========================================================================= */
+    .capstone {
+      background:
+        radial-gradient(125% 95% at 95% 0%, rgba(24, 87, 200, 0.42) 0%, transparent 56%),
+        linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      border: 2px solid var(--ring);
+      border-radius: var(--r-xl);
+      padding: 26px 22px;
+      box-shadow:
+        inset 0 1px 0 rgba(160, 215, 255, 0.2),
+        0 0 0 4px rgba(92, 203, 234, 0.09),
+        0 22px 48px var(--drop);
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .capstone__title {
+      font-size: clamp(24px, 4.5vw, 32px);
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    .capstone__desc {
+      margin: 10px 0 0;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    /* Week chain visualization */
+    .week-chain {
+      background: var(--screen);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: inset 0 3px 12px rgba(0, 4, 20, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .week-chain__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .week-chain__head b {
+      color: var(--good);
+    }
+
+    .week-row {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(11, 26, 60, 0.88);
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .week-row--home {
+      border-color: rgba(62, 224, 143, 0.42);
+      background: rgba(62, 224, 143, 0.08);
+    }
+
+    .week-row__day {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--ring);
+      font-size: 12px;
+    }
+
+    .week-row__job {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .week-row__job small {
+      display: block;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .week-row__hrs {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--good);
+      white-space: nowrap;
+    }
+
+    /* Spotlight Plan Cards with cursor spotlight effect */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .plan-card {
+      --mx: 50%;
+      --my: 0%;
+      position: relative;
+      background:
+        radial-gradient(280px circle at var(--mx) var(--my), rgba(92, 203, 234, 0.14), transparent 65%),
+        linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 10px 24px var(--drop);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+
+    .plan-card:hover {
+      border-color: rgba(92, 203, 234, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .plan-card__head {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .plan-card h3 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .plan-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .readout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--screen);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .readout__k {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .readout__v {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      color: var(--ring);
+      text-align: right;
+    }
+
+    .readout__v--good { color: var(--good); }
+    .readout__v--warn { color: var(--warn); }
+    .readout__v--hand { color: var(--hand); }
+
+    /* Complete Rack of Remaining Plan Tools */
+    .more-tools {
+      margin-top: 18px;
+      background: rgba(6, 18, 47, 0.72);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 20px;
+    }
+
+    .more-tools__title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ring);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .more-tools__title::before {
+      content: "";
+      width: 3px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--ring);
+    }
+
+    .more-tools__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .mini-tool {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    .mini-tool__dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--ring);
+      margin-top: 5px;
+      flex: none;
+    }
+
+    .mini-tool b {
+      display: block;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .mini-tool span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       SECTION 6: PRICING — FREE FOREVER vs $9.99 ONE-TIME
+       ========================================================================= */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      background: linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xl);
+      padding: 28px 24px;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 16px 36px var(--drop);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .price-card--paid {
+      border: 2px solid var(--ring);
+      background:
+        radial-gradient(120% 80% at 100% 0%, rgba(24, 87, 200, 0.36) 0%, transparent 60%),
+        linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(160, 215, 255, 0.22),
+        0 0 0 4px rgba(92, 203, 234, 0.08),
+        0 20px 44px var(--drop);
+    }
+
+    .price-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .price-amount__num {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(44px, 8.5vw, 56px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .price-amount__term {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ring);
+    }
+
+    .trial-box {
+      margin-top: 16px;
+      padding: 14px 15px;
+      border-radius: 13px;
+      background: var(--screen);
+      border: 1px solid rgba(92, 203, 234, 0.34);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .trial-box strong {
+      color: var(--text);
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .price-card .btn {
+      width: 100%;
+    }
+
+    /* =========================================================================
+       SECTION 7: NIGHT CAB PRIVACY + CLEAR RULE SCOPE
+       ========================================================================= */
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .scope-box {
+      background:
+        linear-gradient(180deg, rgba(16, 35, 82, 0.85), rgba(11, 26, 60, 0.95));
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--warn);
+      border-radius: var(--r-lg);
+      padding: 24px 22px;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 14px 32px var(--drop);
+    }
+
+    .scope-box h3 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .scope-box p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .scope-box p + p {
+      margin-top: 10px;
+    }
+
+    .scope-box strong {
+      color: var(--text);
+    }
+
+    .scope-tags {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .scope-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--screen);
+      border: 1px solid var(--line);
+    }
+
+    .scope-tag--yes {
+      color: var(--good);
+      border-color: rgba(62, 224, 143, 0.36);
+    }
+
+    .scope-tag--no {
+      color: var(--warn);
+      border-color: rgba(255, 189, 74, 0.36);
+    }
+
+    /* =========================================================================
+       FINAL CTA BAND & FOOTER
+       ========================================================================= */
+    .closing {
+      position: relative;
+      text-align: center;
+      padding: 56px 22px;
+      border-radius: var(--r-xl);
+      background:
+        radial-gradient(85% 90% at 50% 0%, rgba(24, 87, 200, 0.42) 0%, rgba(11, 26, 60, 0.95) 65%),
+        var(--panel);
+      border: 1px solid rgba(92, 203, 234, 0.36);
+      box-shadow:
+        inset 0 1px 0 rgba(160, 215, 255, 0.2),
+        0 24px 56px var(--drop),
+        0 0 42px rgba(92, 203, 234, 0.12);
+      overflow: hidden;
+    }
+
+    .closing__arc {
+      position: absolute;
+      left: 50%;
+      top: -110px;
+      width: 560px;
+      height: 560px;
+      transform: translateX(-50%);
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    .closing__inner {
+      position: relative;
+      z-index: 1;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .closing__logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      margin: 0 auto 18px;
+      border: 1px solid rgba(92, 203, 234, 0.45);
+      box-shadow: 0 0 28px rgba(92, 203, 234, 0.3);
+    }
+
+    .closing h2 {
+      font-size: clamp(28px, 5.5vw, 42px);
+    }
+
+    .closing p {
+      margin: 12px 0 26px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+
+    .closing__soon {
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--line);
+      padding: 28px 0 42px;
+      margin-top: 48px;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    .footer__inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .footer__brand-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .footer__brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .footer__copy {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .footer__brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+    }
+
+    .footer__notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+
+    /* =========================================================================
+       SCROLL REVEAL CHOREOGRAPHY (PROGRESSIVE & SAFE)
+       ========================================================================= */
+    .reveal {
+      transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .js-reveal .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+
+    .js-reveal .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       APP PREVIEW SECTION — NON-FUNCTIONAL NIGHT CAB PHONE-FRAME MOCK
+       ========================================================================= */
+    .preview-section {
+      padding: 46px 0 68px;
+    }
+
+    .preview-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .preview-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .preview-steps {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-step {
+      width: 100%;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 15px;
+      background: linear-gradient(180deg, rgba(16, 35, 82, 0.72), rgba(11, 26, 60, 0.88));
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 8px 20px rgba(0, 4, 20, 0.42);
+      transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 150ms ease;
+    }
+
+    .preview-step:hover {
+      border-color: rgba(92, 203, 234, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .preview-step[aria-pressed="true"] {
+      border-color: rgba(92, 203, 234, 0.72);
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(24, 87, 200, 0.34), transparent 62%),
+        linear-gradient(180deg, #132c63, #0c1d45);
+      box-shadow:
+        inset 0 1px 0 rgba(160, 215, 255, 0.2),
+        0 0 0 1px rgba(92, 203, 234, 0.16),
+        0 12px 26px rgba(0, 4, 20, 0.56);
+    }
+
+    .preview-step__num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--screen);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex: none;
+      transition: color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .preview-step[aria-pressed="true"] .preview-step__num {
+      color: var(--ring);
+      border-color: rgba(92, 203, 234, 0.58);
+      box-shadow: 0 0 12px rgba(92, 203, 234, 0.26);
+    }
+
+    .preview-step__copy strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .preview-step__copy span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.38;
+      margin-top: 2px;
+    }
+
+    .preview-step__tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      padding: 4px 8px;
+      border-radius: var(--r-pill);
+      background: var(--screen);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .preview-step[aria-pressed="true"] .preview-step__tag {
+      color: var(--ring);
+      border-color: rgba(92, 203, 234, 0.45);
+      background: var(--tint-ring);
+    }
+
+    .preview-info__cta {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+    }
+
+    .preview-info__note {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--subtle);
+    }
+
+    /* Phone Frame Stage */
+    .phone-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .phone-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(440px, 100%);
+      height: 520px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(92, 203, 234, 0.2) 0%, rgba(24, 87, 200, 0.16) 44%, transparent 72%);
+      filter: blur(34px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .phone-frame {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 372px;
+      padding: 11px;
+      border-radius: 44px;
+      background:
+        linear-gradient(160deg, #1b3161 0%, #0a1634 38%, #071029 72%, #172b55 100%);
+      border: 1px solid rgba(143, 220, 244, 0.28);
+      box-shadow:
+        inset 0 1px 1px rgba(238, 245, 253, 0.2),
+        inset 0 -1px 2px rgba(0, 4, 20, 0.85),
+        0 28px 64px rgba(0, 4, 20, 0.8),
+        0 0 42px rgba(92, 203, 234, 0.12);
+    }
+
+    /* Subtle hardware bezel keys (desktop polish) */
+    .phone-frame::before,
+    .phone-frame::after {
+      content: "";
+      position: absolute;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(143, 220, 244, 0.35), rgba(31, 55, 104, 0.65));
+      pointer-events: none;
+    }
+
+    .phone-frame::before {
+      left: -3px;
+      top: 122px;
+      height: 46px;
+      box-shadow: 0 58px 0 rgba(31, 55, 104, 0.72);
+    }
+
+    .phone-frame::after {
+      right: -3px;
+      top: 148px;
+      height: 66px;
+    }
+
+    .phone-screen {
+      position: relative;
+      border-radius: 34px;
+      overflow: hidden;
+      background: radial-gradient(120% 55% at 50% 0%, #06112e 0%, #06112e 55%, #050e26 100%);
+      border: 1px solid rgba(31, 55, 104, 0.9);
+      display: flex;
+      flex-direction: column;
+      height: 616px;
+      box-shadow: inset 0 0 0 1px rgba(6, 17, 46, 0.9);
+    }
+
+    /* Phone OS status bar & speaker island */
+    .phone-osbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 10px 18px 6px;
+      background: #06112e;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      flex: none;
+      user-select: none;
+    }
+
+    .phone-island {
+      width: 78px;
+      height: 18px;
+      border-radius: var(--r-pill);
+      background: #020817;
+      border: 1px solid rgba(31, 55, 104, 0.65);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+
+    .phone-island::after {
+      content: "";
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b4c88, #071128 70%);
+    }
+
+    .phone-osbar__icons {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    /* Mock Clock 14 Top Bar (matches real .top) */
+    .mock-top {
+      background: #06112e;
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 1px 0 var(--edge-hi);
+      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex: none;
+    }
+
+    .mock-top[hidden] {
+      display: none;
+    }
+
+    .mock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 0 11px 0 10px;
+      border-radius: var(--r-pill);
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      background: linear-gradient(180deg, #142a58, #0c1c41);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 3px var(--drop);
+      white-space: nowrap;
+    }
+
+    .mock-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--good);
+      box-shadow: 0 0 8px 1px rgba(62, 224, 143, 0.78);
+      flex: none;
+    }
+
+    .mock-top__right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mock-top__clock {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .mock-top__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 32px;
+      min-width: 32px;
+      padding: 0 7px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #142a58, #0c1c41);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 var(--edge-hi);
+    }
+
+    .mock-top__btn:hover {
+      border-color: rgba(92, 203, 234, 0.45);
+      color: var(--text);
+    }
+
+    /* Scrollable App Viewport inside phone */
+    .mock-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 11px 14px;
+      scrollbar-width: none;
+    }
+
+    .mock-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mock-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: mock-fade 210ms ease-out;
+    }
+
+    .mock-screen[hidden] {
+      display: none;
+    }
+
+    @keyframes mock-fade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mock Now Screen — Exact double-bezel hero card & dial */
+    .mock-hero {
+      position: relative;
+      background: radial-gradient(90% 80% at 50% 38%, var(--surface-hi) 0%, var(--panel) 70%);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 12px 13px 11px;
+      box-shadow:
+        inset 0 1px 0 var(--edge-hi),
+        inset 0 0 0 4px var(--panel),
+        inset 0 0 0 5px var(--line),
+        0 12px 26px var(--drop);
+    }
+
+    .mock-dial-box {
+      position: relative;
+      width: 100%;
+      max-width: 226px;
+      aspect-ratio: 1 / 0.89;
+      margin: 0 auto 4px;
+    }
+
+    .mock-dial-box svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .mock-dial-center {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      transform: translate(-50%, -50%);
+      width: 78%;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .mock-dial-center__label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mock-dial-center__time {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 44px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-top: 2px;
+      text-shadow: 0 0 22px rgba(92, 203, 234, 0.24);
+    }
+
+    .mock-dial-center__stop {
+      margin-top: 3px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ring);
+    }
+
+    .mock-limit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .mock-limit-plate {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: var(--screen);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 2px 4px var(--drop);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .mock-limit-break {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Mock Segmented LED Meters */
+    .mock-meters {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: linear-gradient(180deg, var(--surface-hi), var(--panel));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: inset 0 1px 0 var(--edge-hi);
+    }
+
+    .mock-meter {
+      display: grid;
+      grid-template-columns: 84px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mock-meter__label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mock-meter.is-on .mock-meter__label {
+      color: var(--text);
+    }
+
+    .mock-meter__bar {
+      position: relative;
+      height: 8px;
+      border-radius: 3px;
+      background: var(--panel2);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 4, 20, 0.7);
+    }
+
+    .mock-meter__bar > span {
+      display: block;
+      height: 100%;
+      background: var(--subtle);
+    }
+
+    .mock-meter.is-on .mock-meter__bar > span {
+      background: var(--ring);
+      box-shadow: 0 0 8px var(--glow);
+    }
+
+    .mock-meter__bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent 0 8px, var(--panel) 8px 10px);
+      pointer-events: none;
+    }
+
+    .mock-meter__val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: right;
+      color: var(--text);
+    }
+
+    /* Quick action button on Now */
+    .mock-plan-nudge {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) 16px;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      text-align: left;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #142a58, #0c1c41);
+      border: 1px solid rgba(92, 203, 234, 0.36);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 6px 14px var(--drop);
+      transition: border-color 160ms ease, background 160ms ease;
+    }
+
+    .mock-plan-nudge:hover {
+      border-color: var(--ring);
+      background: linear-gradient(180deg, #17336b, #0e224d);
+    }
+
+    .mock-plan-nudge b {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .mock-plan-nudge span.sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+
+    /* Mock Status Dock (4 backlit cab keys matching .status-buttons) */
+    .mock-dock {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      padding-top: 2px;
+    }
+
+    .mock-dock__key {
+      position: relative;
+      min-height: 48px;
+      padding: 12px 4px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #142a58, #0c1c41);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 0 #020818, 0 4px 10px var(--drop);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .mock-dock__key::before {
+      content: "";
+      position: absolute;
+      left: 24%;
+      right: 24%;
+      top: 6px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--led, var(--muted));
+      opacity: 0.4;
+    }
+
+    .mock-dock__key.is-on {
+      border: 1.5px solid var(--good);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 0 #020818, 0 0 14px rgba(62, 224, 143, 0.3);
+    }
+
+    .mock-dock__key.is-on::before {
+      opacity: 1;
+      box-shadow: 0 0 8px 1px var(--good);
+    }
+
+    /* Mock Plan Screen — matches real Plan Clean layout */
+    .mock-screen-title {
+      margin: 2px 2px 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .mock-screen-sub {
+      margin: 2px 2px 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mock-capstone {
+      width: 100%;
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: 16px;
+      background:
+        radial-gradient(110% 80% at 100% 0%, rgba(24, 87, 200, 0.34), transparent 58%),
+        linear-gradient(180deg, var(--surface-hi), var(--panel));
+      border: 1.5px solid rgba(92, 203, 234, 0.72);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 8px 18px var(--drop);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mock-capstone__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mock-capstone__kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ring);
+    }
+
+    .mock-capstone__pill {
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      background: var(--screen);
+      border: 1px solid var(--line);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .mock-capstone__main {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) 16px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mock-capstone__icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 38%, var(--surface-hi), var(--screen) 76%);
+      border: 1.5px solid var(--ring);
+      color: var(--ring);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 10px -2px var(--glow);
+    }
+
+    .mock-capstone__title {
+      display: block;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .mock-capstone__desc {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .mock-plan-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mock-plan-head {
+      margin: 2px 3px 0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mock-plan-rack {
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      background: linear-gradient(180deg, var(--surface-hi), var(--panel));
+      border: 1px solid rgba(92, 203, 234, 0.16);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 6px 16px var(--drop);
+      overflow: hidden;
+    }
+
+    .mock-plan-row {
+      position: relative;
+      width: 100%;
+      min-height: 58px;
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      transition: background 150ms ease;
+    }
+
+    .mock-plan-row + .mock-plan-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 57px;
+      right: 11px;
+      height: 1px;
+      background: rgba(31, 55, 104, 0.78);
+      pointer-events: none;
+    }
+
+    .mock-plan-row:hover {
+      background: rgba(92, 203, 234, 0.08);
+    }
+
+    .mock-plan-row--featured {
+      background: rgba(92, 203, 234, 0.09);
+    }
+
+    .mock-plan-row--featured:hover {
+      background: rgba(92, 203, 234, 0.16);
+    }
+
+    .mock-plan-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--screen);
+      border: 1px solid rgba(92, 203, 234, 0.24);
+      color: var(--ring);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    .mock-plan-txt {
+      min-width: 0;
+    }
+
+    .mock-plan-txt b {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .mock-plan-txt span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.28;
+      margin-top: 1px;
+    }
+
+    .mock-plan-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--tick);
+    }
+
+    .mock-tap-chip {
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+      background: var(--tint-ring);
+      border: 1px solid rgba(92, 203, 234, 0.55);
+      color: var(--ring);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Mock Tool Screen ("Can I take this load?" Verdict) */
+    .mock-flow-head {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mock-back {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px 4px 0;
+      min-height: 34px;
+      background: transparent;
+      border: 0;
+      color: var(--link);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .mock-back:hover {
+      color: var(--text);
+    }
+
+    .mock-card {
+      background: linear-gradient(180deg, var(--surface-hi), var(--panel));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 13px;
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 8px 18px var(--drop);
+    }
+
+    .mock-card--good {
+      border-color: rgba(62, 224, 143, 0.55);
+    }
+
+    .mock-card__k {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mock-verdict-sign {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--tint-good);
+      border: 1px solid rgba(62, 224, 143, 0.45);
+      color: var(--good);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .mock-verdict-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mock-verdict-sub {
+      margin-top: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .mock-appt-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--good);
+    }
+
+    .mock-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mock-stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
+    .mock-stat__k {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mock-stat__v {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .mock-answers {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mock-answers li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      font-size: 12.5px;
+      border-top: 1px solid rgba(31, 55, 104, 0.72);
+    }
+
+    .mock-answers li:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .mock-answers li:last-child {
+      padding-bottom: 0;
+    }
+
+    .mock-answers span {
+      color: var(--muted);
+    }
+
+    .mock-answers b {
+      color: var(--text);
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .mock-actions-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .mock-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #142a58, #0c1c41);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: inset 0 1px 0 var(--edge-hi);
+    }
+
+    .mock-btn--primary {
+      background: linear-gradient(180deg, #2264dc, #1857c8);
+      border-color: rgba(92, 203, 234, 0.62);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 #020818, 0 0 16px rgba(92, 203, 234, 0.25);
+    }
+
+    /* Mock Bottom Tab Bar (matches real .tabs: Plan | Now | Log) */
+    .mock-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: linear-gradient(180deg, var(--panel), var(--bg));
+      border-top: 1px solid var(--line);
+      flex: none;
+    }
+
+    .mock-tabs[hidden] {
+      display: none;
+    }
+
+    .mock-tab {
+      position: relative;
+      background: none;
+      border: 0;
+      min-height: 54px;
+      padding: 6px 4px 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: color 160ms ease;
+    }
+
+    .mock-tab:hover {
+      color: var(--text);
+    }
+
+    .mock-tab.is-on {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .mock-tab.is-on::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24%;
+      right: 24%;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background: var(--ring);
+      box-shadow: 0 0 10px var(--glow);
+    }
+
+    .phone-homebar {
+      background: #06112e;
+      padding: 4px 0 7px;
+      display: flex;
+      justify-content: center;
+      flex: none;
+    }
+
+    .phone-homebar span {
+      width: 108px;
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: rgba(163, 182, 212, 0.34);
+    }
+
+    /* Honest Preview Caption below the phone */
+    .phone-caption {
+      position: relative;
+      z-index: 1;
+      margin-top: 14px;
+      max-width: 372px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .phone-caption__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      background: rgba(6, 18, 47, 0.86);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .phone-caption__badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ring);
+      flex: none;
+    }
+
+    .phone-caption__status {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--subtle);
+      line-height: 1.35;
+    }
+
+    /* =========================================================================
+       PROMO VIDEO SECTION — MACHINED NIGHT CAB CINEMA FRAME
+       ========================================================================= */
+    .promo-section {
+      padding: 26px 0 58px;
+    }
+
+    .promo-head {
+      max-width: 880px;
+      margin: 0 auto 20px;
+    }
+
+    .promo-head .lead {
+      max-width: 680px;
+    }
+
+    .promo-stage {
+      position: relative;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .promo-glow {
+      position: absolute;
+      inset: 4% 2%;
+      border-radius: 36px;
+      background: radial-gradient(ellipse at 50% 45%, rgba(92, 203, 234, 0.22) 0%, rgba(24, 87, 200, 0.16) 48%, transparent 74%);
+      filter: blur(32px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .promo-bezel {
+      position: relative;
+      z-index: 1;
+      background:
+        radial-gradient(110% 55% at 50% 0%, rgba(13, 42, 100, 0.85) 0%, transparent 62%),
+        linear-gradient(180deg, var(--surface-hi) 0%, var(--panel) 100%);
+      border: 1px solid rgba(92, 203, 234, 0.3);
+      border-radius: var(--r-lg);
+      padding: 12px;
+      box-shadow:
+        inset 0 1px 0 rgba(160, 215, 255, 0.18),
+        inset 0 0 0 4px var(--panel),
+        inset 0 0 0 5px var(--line),
+        0 26px 64px rgba(0, 4, 20, 0.76),
+        0 0 44px rgba(92, 203, 234, 0.1);
+    }
+
+    .promo-bezel__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 2px 4px 11px;
+    }
+
+    .promo-bezel__pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      background: linear-gradient(180deg, #142a58, #0c1c41);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 6px var(--drop);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .promo-bezel__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--hand);
+      box-shadow: 0 0 9px var(--hand-glow);
+      flex: none;
+    }
+
+    .promo-bezel__meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .promo-player {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #020818;
+      border: 1px solid rgba(92, 203, 234, 0.24);
+      box-shadow: inset 0 0 0 1px rgba(0, 4, 20, 0.6), 0 12px 30px rgba(0, 4, 20, 0.65);
+    }
+
+    .promo-player video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #020818;
+    }
+
+    .promo-bezel__foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 12px 4px 2px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       KEYFRAMES
+       ========================================================================= */
+    @keyframes pulse-now {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.86); }
+    }
+
+    @keyframes pulse-halo {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.24); }
+    }
+
+    @keyframes sheen {
+      0%, 62% { left: -120%; }
+      100% { left: 165%; }
+    }
+
+    @keyframes scan-sweep {
+      0% { top: 14%; opacity: 0.2; }
+      12% { opacity: 1; }
+      50% { top: 82%; opacity: 1; }
+      62% { opacity: 0.85; }
+      100% { top: 14%; opacity: 0.2; }
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (MOBILE-FIRST -> TABLET -> DESKTOP)
+       ========================================================================= */
+    @media (min-width: 640px) {
+      .wrap { padding: 0 26px; }
+      .brand__clock { display: inline-flex; }
+      .promo-bezel { padding: 16px 18px; border-radius: var(--r-xl); }
+      .promo-player { border-radius: 16px; }
+      .trust-strip { grid-template-columns: repeat(3, 1fr); }
+      .free-grid { grid-template-columns: repeat(2, 1fr); }
+      .plan-grid { grid-template-columns: repeat(2, 1fr); }
+      .more-tools__grid { grid-template-columns: repeat(2, 1fr); }
+      .privacy-grid { grid-template-columns: repeat(3, 1fr); }
+      .hero__actions .btn { flex: 0 0 auto; }
+    }
+
+    @media (min-width: 960px) {
+      section { padding: 88px 0; }
+      .nav__links { display: flex; }
+      .hero { padding: 52px 0 80px; }
+      .hero h1 { font-size: clamp(44px, 3.9vw, 52px); }
+      .hero__grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 44px;
+      }
+      .promo-section {
+        padding: 24px 0 76px;
+      }
+      .preview-section {
+        padding: 56px 0 88px;
+      }
+      .preview-layout {
+        grid-template-columns: 1fr 0.96fr;
+        gap: 48px;
+      }
+      .companion-grid {
+        grid-template-columns: 1fr auto 1fr;
+        align-items: stretch;
+        gap: 20px;
+      }
+      .photo-read {
+        grid-template-columns: 1fr 1.05fr;
+        gap: 44px;
+        padding: 38px 36px;
+      }
+      .capstone {
+        grid-template-columns: 1fr 1.05fr;
+        gap: 36px;
+        padding: 34px 32px;
+      }
+      .plan-grid { grid-template-columns: repeat(3, 1fr); }
+      .pricing-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+      .footer__inner { flex-direction: row; align-items: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .js-reveal .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Scroll progress rail with signal-orange NOW tip -->
+  <div class="scroll-rail" aria-hidden="true">
+    <div class="scroll-rail__fill"></div>
+  </div>
+
+  <!-- Ambient night-cab lighting & subtle highway grid -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--top"></div>
+    <div class="ambient-orb ambient-orb--side"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Sticky Cab-Chrome Navigation -->
+  <header class="nav">
+    <div class="wrap nav__inner">
+      <a class="brand" href="#top" aria-label="Clock 14 home">
+        <img class="brand__icon" src="./icon-192.png" alt="" width="38" height="38" />
+        <span>Clock 14</span>
+        <span class="brand__clock mono" id="live-cab-clock" title="Local cab time">--:--</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary navigation">
+        <a href="#watch">Watch</a>
+        <a href="#app-preview">Preview</a>
+        <a href="#eld-companion">With Your ELD</a>
+        <a href="#photo-read">Photo Read</a>
+        <a href="#free-forever">Free Forever</a>
+        <a href="#plan-tools">Plan Tools</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#scope">Rule Scope</a>
+      </nav>
+
+      <a class="btn btn--primary btn--sm" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+        Open Clock 14
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- =======================================================================
+         HERO: LEAD ELD COMPANION MESSAGE + INTERACTIVE CLOCK 14 DIAL
+         ======================================================================= -->
+    <section class="hero">
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <div class="hero__badge">
+            <span class="hero__badge-dot" aria-hidden="true"></span>
+            <span>Keep your official ELD · Add Clock 14</span>
+          </div>
+
+          <h1>
+            Your ELD keeps the legal log.<br />
+            <span class="accent-text">Clock 14</span> plans the road.
+          </h1>
+
+          <p class="hero__sub">
+            Run <strong>both</strong>. Keep your carrier-issued or personal ELD on the dash — Clock 14 does <strong>not</strong> replace it. Clock 14 sits beside it and adds the planning tools your ELD leaves out: sleeper splits, multi-load weeks, recaps, and straight 3 AM answers.
+          </p>
+
+          <div class="hero__callout">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 8v4l2.5 2.5"></path>
+            </svg>
+            <div>
+              <strong>One glance in a dark cab:</strong> your 14-hour window, 11-hour drive limit, and 70-hour cycle on one high-contrast dial, built for one thumb and zero glare.
+            </div>
+          </div>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+              <span>Open Clock 14</span>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </a>
+            <a class="btn btn--lg" href="#free-forever">
+              See what's free forever
+            </a>
+          </div>
+
+          <div class="hero__meta">
+            <span>Core free forever</span>
+            <span>No credit card needed to start</span>
+            <span>Works offline</span>
+            <span>Coming soon to iOS &amp; Android</span>
+          </div>
+        </div>
+
+        <!-- LIVE INTERACTIVE CLOCK 14 DIAL INSTRUMENT -->
+        <div class="instrument-stage">
+          <div class="instrument-glow" aria-hidden="true"></div>
+          <div class="instrument" id="hero-instrument">
+            <div class="instrument__top">
+              <div class="status-pill">Driving</div>
+              <div class="instrument__tag mono">Interactive preview</div>
+            </div>
+
+            <div class="dial-tabs" role="group" aria-label="Switch clock readout">
+              <button type="button" class="dial-tab" data-mode="drive" aria-pressed="true">11h Drive</button>
+              <button type="button" class="dial-tab" data-mode="window" aria-pressed="false">14h Window</button>
+              <button type="button" class="dial-tab" data-mode="cycle" aria-pressed="false">70h Cycle</button>
+            </div>
+
+            <div class="dial-box">
+              <svg id="hero-dial-svg" viewBox="0 0 280 258" aria-label="Clock 14 analog gauge">
+                <path id="dial-track" class="dial-track" stroke-width="18"></path>
+                <g id="dial-ticks" class="dial-ticks"></g>
+                <path id="dial-fill" class="dial-fill" stroke-width="14"></path>
+                <circle id="dial-cap-halo" class="dial-cap-halo" r="14"></circle>
+                <circle id="dial-cap" class="dial-cap" r="8.5"></circle>
+                <text id="dial-min" class="dial-scale" text-anchor="middle">0</text>
+                <text id="dial-max" class="dial-scale" text-anchor="middle">11h</text>
+              </svg>
+
+              <div class="dial-center">
+                <div class="dial-center__label" id="dial-label">You can drive</div>
+                <div class="dial-center__time" id="dial-time">07:45</div>
+                <div class="dial-center__stop" id="dial-stop">Stop by 04:15</div>
+              </div>
+            </div>
+
+            <div class="limit-plate">
+              <span id="dial-limit">Limited by 11-hour drive</span>
+              <span class="limit-plate__note mono" id="dial-note">Break in 04:45</span>
+            </div>
+
+            <div class="meters">
+              <div class="meter is-on" data-meter="drive">
+                <span class="meter__label">11h Drive</span>
+                <span class="meter__bar"><span class="meter__fill" style="width: 70.5%"></span></span>
+                <span class="meter__val">07:45</span>
+              </div>
+              <div class="meter" data-meter="window">
+                <span class="meter__label">14h Window</span>
+                <span class="meter__bar"><span class="meter__fill" style="width: 73.2%"></span></span>
+                <span class="meter__val">10:15</span>
+              </div>
+              <div class="meter" data-meter="cycle">
+                <span class="meter__label">70h Cycle</span>
+                <span class="meter__bar"><span class="meter__fill" style="width: 66.4%"></span></span>
+                <span class="meter__val">46:30</span>
+              </div>
+            </div>
+
+            <p class="instrument__hint">Tap 11h Drive, 14h Window, or 70h Cycle above to inspect each gauge.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         PROMO VIDEO: 98-SECOND LONG-FORM WALKTHROUGH
+         ======================================================================= -->
+    <section id="watch" class="promo-section">
+      <div class="wrap">
+        <div class="promo-head reveal">
+          <div class="kicker">Watch the 98-second promo</div>
+          <h2>Four hours in a dock. Watch Clock 14 plan it.</h2>
+          <p class="lead">
+            See Clock 14 run beside your official ELD — snap-read your clocks, test a sleeper split, plan a multi-load week, and get straight answers before you roll.
+          </p>
+        </div>
+
+        <div class="promo-stage reveal">
+          <div class="promo-glow" aria-hidden="true"></div>
+          <div class="promo-bezel">
+            <div class="promo-bezel__bar">
+              <div class="promo-bezel__pill">
+                <span class="promo-bezel__dot" aria-hidden="true"></span>
+                <span>Clock 14 · Official Promo</span>
+              </div>
+              <div class="promo-bezel__meta mono">1080p HD · Sound On</div>
+            </div>
+
+            <div class="promo-player">
+              <video
+                id="promo-video"
+                controls
+                playsinline
+                preload="none"
+                poster="./promo-long-poster.jpg"
+                width="1920"
+                height="1080"
+                aria-label="Clock 14 promo video"
+              >
+                <source src="./promo-long.mp4" type="video/mp4" />
+                Your browser does not support HTML5 video.
+                <a href="./promo-long.mp4">Download the Clock 14 promo video (MP4)</a>.
+              </video>
+            </div>
+
+            <div class="promo-bezel__foot">
+              <span>Press play to watch with sound — no autoplay, streams only when you hit play.</span>
+              <a class="ext-link" href="https://hossandbox.github.io/" target="_blank" rel="noopener">Open Clock 14 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         APP PREVIEW: SIMPLE NON-FUNCTIONAL PHONE-FRAME MOCK (3 SCREENS)
+         ======================================================================= -->
+    <section id="app-preview" class="preview-section">
+      <div class="wrap preview-layout">
+        <div class="preview-info reveal">
+          <div class="kicker">App preview</div>
+          <h2>See how Clock 14 looks on your phone.</h2>
+          <p class="lead">
+            Tap through three sample screens right here — the live Now dial, the Plan menu, and a load check verdict — before you open the real app.
+          </p>
+
+          <div class="preview-steps" role="group" aria-label="Choose a preview screen">
+            <button type="button" class="preview-step" data-preview-go="now" aria-pressed="true">
+              <span class="preview-step__num">01</span>
+              <span class="preview-step__copy">
+                <strong>Now screen</strong>
+                <span>Big 270° clock dial, binding limit plate, and segmented LED gauges.</span>
+              </span>
+              <span class="preview-step__tag">Dial</span>
+            </button>
+
+            <button type="button" class="preview-step" data-preview-go="plan" aria-pressed="false">
+              <span class="preview-step__num">02</span>
+              <span class="preview-step__copy">
+                <strong>Plan menu</strong>
+                <span>My Week capstone card, grouped one-thumb tools, and Plain Rules.</span>
+              </span>
+              <span class="preview-step__tag">Tools</span>
+            </button>
+
+            <button type="button" class="preview-step" data-preview-go="load" aria-pressed="false">
+              <span class="preview-step__num">03</span>
+              <span class="preview-step__copy">
+                <strong>Can I take this load?</strong>
+                <span>Straight yes-or-no verdict, appointment margin, and cycle left after unloading.</span>
+              </span>
+              <span class="preview-step__tag">Sample tool</span>
+            </button>
+          </div>
+
+          <div class="preview-info__cta">
+            <a class="btn btn--primary" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+              <span>Open Clock 14</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </a>
+            <span class="preview-info__note">Ready to run your own clocks? Open the live web app.</span>
+          </div>
+        </div>
+
+        <div class="phone-stage reveal">
+          <div class="phone-glow" aria-hidden="true"></div>
+          <div class="phone-frame" id="app-preview-phone" aria-label="Clock 14 non-functional app preview">
+            <div class="phone-screen">
+              <!-- Decorative phone status bar -->
+              <div class="phone-osbar" aria-hidden="true">
+                <span class="mono">20:45</span>
+                <span class="phone-island"></span>
+                <span class="phone-osbar__icons">
+                  <svg width="13" height="11" viewBox="0 0 14 11" fill="currentColor"><rect x="0" y="7" width="2.4" height="4" rx="0.8"/><rect x="3.8" y="4.8" width="2.4" height="6.2" rx="0.8"/><rect x="7.6" y="2.4" width="2.4" height="8.6" rx="0.8"/><rect x="11.4" y="0" width="2.4" height="11" rx="0.8"/></svg>
+                  <svg width="19" height="10" viewBox="0 0 20 10" fill="none"><rect x="0.7" y="0.7" width="16" height="8.6" rx="2.2" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="2.6" width="10.8" height="4.8" rx="1" fill="currentColor"/><path d="M18.2 3.3v3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+
+              <!-- Clock 14 App Top Bar (visible on Now & Plan, tucked away in tool room) -->
+              <div class="mock-top" id="mock-app-topbar">
+                <span class="mock-pill">Driving · 3h 15m</span>
+                <span class="mock-top__right">
+                  <span class="mock-top__clock mono">20:45</span>
+                  <button type="button" class="mock-top__btn" data-preview-noop="Plain Rules reference" aria-label="Plain Rules (preview only)" title="Plain Rules">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                  </button>
+                  <button type="button" class="mock-top__btn" data-preview-noop="Settings" aria-label="Settings (preview only)" title="Settings">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </button>
+                  <button type="button" class="mock-top__btn" data-preview-noop="Theme switch" aria-label="Night theme (preview only)">Night</button>
+                </span>
+              </div>
+
+              <!-- Scrollable Phone Screen Viewport -->
+              <div class="mock-viewport" id="mock-viewport">
+                <!-- SCREEN 1: NOW -->
+                <div class="mock-screen" data-preview-screen="now">
+                  <div class="mock-hero">
+                    <div class="mock-dial-box">
+                      <svg id="mock-dial-svg" viewBox="0 0 240 218" aria-label="Sample Clock 14 dial showing 07:45 driving left">
+                        <path id="mock-dial-track" class="dial-track" stroke-width="15"></path>
+                        <g id="mock-dial-ticks" class="dial-ticks"></g>
+                        <path id="mock-dial-fill" class="dial-fill" stroke-width="12"></path>
+                        <circle id="mock-dial-halo" class="dial-cap-halo" r="12"></circle>
+                        <circle id="mock-dial-cap" class="dial-cap" r="7"></circle>
+                        <text id="mock-dial-min" class="dial-scale" text-anchor="middle">0</text>
+                        <text id="mock-dial-max" class="dial-scale" text-anchor="middle">11h</text>
+                      </svg>
+                      <div class="mock-dial-center">
+                        <div class="mock-dial-center__label">You can drive</div>
+                        <div class="mock-dial-center__time">07:45</div>
+                        <div class="mock-dial-center__stop">Stop by 04:15</div>
+                      </div>
+                    </div>
+
+                    <div class="mock-limit-row">
+                      <span class="mock-limit-plate">Limited by 11-hour drive</span>
+                      <span class="mock-limit-break mono">Break 04:45</span>
+                    </div>
+                  </div>
+
+                  <div class="mock-meters" aria-label="Demo HOS clocks">
+                    <div class="mock-meter is-on">
+                      <span class="mock-meter__label">11h Drive</span>
+                      <span class="mock-meter__bar"><span style="width: 70.5%"></span></span>
+                      <span class="mock-meter__val">07:45</span>
+                    </div>
+                    <div class="mock-meter">
+                      <span class="mock-meter__label">14h Window</span>
+                      <span class="mock-meter__bar"><span style="width: 73.2%"></span></span>
+                      <span class="mock-meter__val">10:15</span>
+                    </div>
+                    <div class="mock-meter">
+                      <span class="mock-meter__label">30m Break</span>
+                      <span class="mock-meter__bar"><span style="width: 59.4%"></span></span>
+                      <span class="mock-meter__val">04:45</span>
+                    </div>
+                    <div class="mock-meter">
+                      <span class="mock-meter__label">70h Cycle</span>
+                      <span class="mock-meter__bar"><span style="width: 66.4%"></span></span>
+                      <span class="mock-meter__val">46:30</span>
+                    </div>
+                  </div>
+
+                  <button type="button" class="mock-plan-nudge" data-preview-go="plan">
+                    <span class="mock-plan-ico" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    </span>
+                    <span>
+                      <b>Check a load or sleeper split?</b>
+                      <span class="sub">Tap to open the Plan panel</span>
+                    </span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+
+                  <div class="mock-dock" role="group" aria-label="Duty status keys (demo only)">
+                    <button type="button" class="mock-dock__key" style="--led: #a3b6d4" data-preview-noop="Duty status keys">Off</button>
+                    <button type="button" class="mock-dock__key" style="--led: #b09cff" data-preview-noop="Duty status keys">Sleeper</button>
+                    <button type="button" class="mock-dock__key is-on" style="--led: #3ee08f" data-preview-noop="Duty status keys">Driving</button>
+                    <button type="button" class="mock-dock__key" style="--led: #ffbd4a" data-preview-noop="Duty status keys">On Duty</button>
+                  </div>
+                </div>
+
+                <!-- SCREEN 2: PLAN -->
+                <div class="mock-screen" data-preview-screen="plan" hidden>
+                  <div>
+                    <div class="mock-screen-title">Plan</div>
+                    <div class="mock-screen-sub">Tap “Can I take this load?” below to preview a tool screen.</div>
+                  </div>
+
+                  <button type="button" class="mock-capstone" data-preview-noop="My Week planner">
+                    <span class="mock-capstone__top">
+                      <span class="mock-capstone__kicker">Your Week Ahead</span>
+                      <span class="mock-capstone__pill">1–5 loads</span>
+                    </span>
+                    <span class="mock-capstone__main">
+                      <span class="mock-capstone__icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                      </span>
+                      <span>
+                        <b class="mock-capstone__title">My Week</b>
+                        <span class="mock-capstone__desc">Chain 1–5 loads and home time into one week plan.</span>
+                      </span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </span>
+                  </button>
+
+                  <div class="mock-plan-group">
+                    <div class="mock-plan-head">Loads &amp; trips</div>
+                    <div class="mock-plan-rack">
+                      <button type="button" class="mock-plan-row mock-plan-row--featured" data-preview-go="load">
+                        <span class="mock-plan-ico" aria-hidden="true">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                        </span>
+                        <span class="mock-plan-txt">
+                          <b>Can I take this load?</b>
+                          <span>Four quick questions, get a yes or no.</span>
+                        </span>
+                        <span class="mock-plan-right">
+                          <span class="mock-tap-chip">Open</span>
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                      </button>
+
+                      <button type="button" class="mock-plan-row" data-preview-noop="When to roll & PTA">
+                        <span class="mock-plan-ico" aria-hidden="true">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        </span>
+                        <span class="mock-plan-txt">
+                          <b>When to roll &amp; PTA</b>
+                          <span>Work back from an appointment to PTA.</span>
+                        </span>
+                        <span class="mock-plan-right">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                      </button>
+
+                      <button type="button" class="mock-plan-row" data-preview-noop="Plan a run">
+                        <span class="mock-plan-ico" aria-hidden="true">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                        </span>
+                        <span class="mock-plan-txt">
+                          <b>Plan a run</b>
+                          <span>See where to rest and park along your route.</span>
+                        </span>
+                        <span class="mock-plan-right">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mock-plan-group">
+                    <div class="mock-plan-head">Splits &amp; clock fixes</div>
+                    <div class="mock-plan-rack">
+                      <button type="button" class="mock-plan-row" data-preview-noop="Plan a sleeper split">
+                        <span class="mock-plan-ico" aria-hidden="true">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h20"/><path d="M4 16v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5"/><path d="M4 16v3"/><path d="M20 16v3"/></svg>
+                        </span>
+                        <span class="mock-plan-txt">
+                          <b>Plan a sleeper split</b>
+                          <span>Test a 7/3 or 8/2 split before you take it.</span>
+                        </span>
+                        <span class="mock-plan-right">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                      </button>
+
+                      <button type="button" class="mock-plan-row" data-preview-noop="Split-sleeper rescue">
+                        <span class="mock-plan-ico" aria-hidden="true">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+                        </span>
+                        <span class="mock-plan-txt">
+                          <b>Split-sleeper rescue</b>
+                          <span>Stuck at a dock? Straight 10 vs. 7/3 or 8/2.</span>
+                        </span>
+                        <span class="mock-plan-right">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mock-plan-group">
+                    <div class="mock-plan-head">Rules &amp; exceptions</div>
+                    <div class="mock-plan-rack">
+                      <button type="button" class="mock-plan-row" data-preview-noop="Can I Legally Use It?">
+                        <span class="mock-plan-ico" aria-hidden="true">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </span>
+                        <span class="mock-plan-txt">
+                          <b>Can I Legally Use It?</b>
+                          <span>Adverse, PC, Yard Move, 16-hr, Safe Haven.</span>
+                        </span>
+                        <span class="mock-plan-right">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                      </button>
+
+                      <button type="button" class="mock-plan-row" data-preview-noop="Plain Rules">
+                        <span class="mock-plan-ico" aria-hidden="true">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
+                        </span>
+                        <span class="mock-plan-txt">
+                          <b>Plain Rules</b>
+                          <span>Look up HOS rules by situation.</span>
+                        </span>
+                        <span class="mock-plan-right">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SCREEN 3: CAN I TAKE THIS LOAD? (BAKED SAMPLE VERDICT) -->
+                <div class="mock-screen" data-preview-screen="load" hidden>
+                  <div class="mock-flow-head">
+                    <button type="button" class="mock-back" data-preview-go="plan" aria-label="Back to Plan">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                      <span>Plan</span>
+                    </button>
+                    <div class="mock-screen-title">Can I take this load?</div>
+                  </div>
+
+                  <div class="mock-card mock-card--good">
+                    <div class="mock-card__k">Verdict</div>
+                    <div class="mock-verdict-sign">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span>Yes, it’s legal</span>
+                    </div>
+                    <div class="mock-verdict-meta">using 10-hour breaks</div>
+                    <div class="mock-verdict-sub">Could be unloaded by 14:20 tomorrow</div>
+                    <div class="mock-verdict-meta" style="color:var(--text); font-weight:700;">Leave by 22:30 at the latest.</div>
+                  </div>
+
+                  <div class="mock-card mock-card--good">
+                    <div class="mock-card__k">Appointment 15:00 tomorrow</div>
+                    <div class="mock-appt-line">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span>On time — 40 min to spare</span>
+                    </div>
+                  </div>
+
+                  <div class="mock-stats">
+                    <div class="mock-stat">
+                      <div class="mock-stat__k">Arrive · wheels stop</div>
+                      <div class="mock-stat__v">12:20</div>
+                    </div>
+                    <div class="mock-stat">
+                      <div class="mock-stat__k">Cycle left after</div>
+                      <div class="mock-stat__v">36h 40m</div>
+                    </div>
+                  </div>
+
+                  <div class="mock-card">
+                    <ul class="mock-answers">
+                      <li><span>Load distance</span><b>550 mi</b></li>
+                      <li><span>Leaving</span><b>in 1h, off duty till then</b></li>
+                      <li><span>Appointment</span><b>15:00 tomorrow</b></li>
+                      <li><span>At the receiver</span><b>2h on duty</b></li>
+                    </ul>
+                  </div>
+
+                  <div class="mock-actions-col">
+                    <button type="button" class="mock-btn mock-btn--primary" data-preview-go="now">Done</button>
+                    <button type="button" class="mock-btn" data-preview-go="plan">Back to Plan</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Clock 14 Bottom Tab Bar (Plan | Now | Log — exact BAR_ORDER) -->
+              <nav class="mock-tabs" id="mock-app-tabs" aria-label="Preview app navigation">
+                <button type="button" class="mock-tab" data-preview-tab="plan" data-preview-go="plan" aria-current="false">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  <span>Plan</span>
+                </button>
+                <button type="button" class="mock-tab is-on" data-preview-tab="now" data-preview-go="now" aria-current="page">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>Now</span>
+                </button>
+                <button type="button" class="mock-tab" data-preview-noop="24-hour Log grid" aria-current="false">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+                  <span>Log</span>
+                </button>
+              </nav>
+
+              <div class="phone-homebar" aria-hidden="true"><span></span></div>
+            </div>
+          </div>
+
+          <div class="phone-caption">
+            <span class="phone-caption__badge">Preview — demo numbers, not the live app</span>
+            <span class="phone-caption__status" id="preview-status-note" aria-live="polite">Tap Plan, Now, or “Can I take this load?” to look around.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 2: RUNS BESIDE YOUR ELD (CLEAR TWO-TOOL SETUP)
+         ======================================================================= -->
+    <section id="eld-companion">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Runs alongside your ELD</div>
+          <h2>Keep your ELD. Add the planner it never came with.</h2>
+          <p class="lead">
+            ELDs are built to record what already happened. Clock 14 is built to test what happens next — before you take the load, sit at a dock, or burn your 14.
+          </p>
+        </div>
+
+        <div class="companion-grid reveal">
+          <article class="panel-card">
+            <div class="panel-card__head">
+              <h3 class="panel-card__title">Your Official ELD</h3>
+              <span class="pill-tag">Legal log</span>
+            </div>
+            <p style="margin:0; color:var(--muted); font-size:15px;">
+              Whether it is carrier-issued or your own personal ELD, it stays right where it is and handles compliance.
+            </p>
+            <ul class="check-list">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a3b6d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Official duty-status log</strong> tied to your truck and inspection transfer.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a3b6d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Untouched by Clock 14</strong> — no account linking, no editing your legal log.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a3b6d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Shows current countdowns</strong> — but won't map a 5-load week or test a 7/3 rescue.</span>
+              </li>
+            </ul>
+          </article>
+
+          <div class="companion-plus" aria-hidden="true">
+            <div class="companion-plus__badge">+</div>
+          </div>
+
+          <article class="panel-card panel-card--highlight">
+            <div class="panel-card__head">
+              <h3 class="panel-card__title">Clock 14</h3>
+              <span class="pill-tag pill-tag--ring">Planning co-pilot</span>
+            </div>
+            <p style="margin:0; color:var(--muted); font-size:15px;">
+              Runs alongside your ELD on your phone. Gives you a clear dial and real what-if math before you commit.
+            </p>
+            <ul class="check-list">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Does not replace your ELD</strong> — built strictly to plan alongside it.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Tests sleeper splits, loads, and recaps</strong> without risking a violation.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Syncs in seconds from an ELD photo</strong> — read on your phone, never uploaded.</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="trust-strip reveal">
+          <div class="trust-pill">
+            <div class="ring-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              Stays on your phone
+              <span>No account, no cloud sync, nothing uploaded.</span>
+            </div>
+          </div>
+
+          <div class="trust-pill">
+            <div class="ring-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></svg>
+            </div>
+            <div>
+              Works offline
+              <span>No bars at the shipper? Everything still runs.</span>
+            </div>
+          </div>
+
+          <div class="trust-pill">
+            <div class="ring-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </div>
+            <div>
+              Built for 3 AM cabs
+              <span>Deep navy ground, big numbers, one-handed layout.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 3: ELD PHOTO READ (ON-DEVICE SCANNER VISUAL)
+         ======================================================================= -->
+    <section id="photo-read">
+      <div class="wrap">
+        <div class="photo-read reveal">
+          <div class="scanner-frame" aria-label="Animated preview of on-device ELD screen clock reading">
+            <span class="scanner-corner scanner-corner--tl" aria-hidden="true"></span>
+            <span class="scanner-corner scanner-corner--tr" aria-hidden="true"></span>
+            <span class="scanner-corner scanner-corner--bl" aria-hidden="true"></span>
+            <span class="scanner-corner scanner-corner--br" aria-hidden="true"></span>
+            <div class="scanner-beam" aria-hidden="true"></div>
+
+            <div class="scanner-head">
+              <span>ELD Screen</span>
+              <span class="locked">4 Clocks Read</span>
+            </div>
+
+            <div class="eld-clocks" id="eld-clocks-demo">
+              <div class="eld-clock-tile is-scanned">
+                <div class="eld-clock-tile__k">Drive Left</div>
+                <div class="eld-clock-tile__v">08:15</div>
+              </div>
+              <div class="eld-clock-tile">
+                <div class="eld-clock-tile__k">14h Shift</div>
+                <div class="eld-clock-tile__v">10:40</div>
+              </div>
+              <div class="eld-clock-tile">
+                <div class="eld-clock-tile__k">Break Due</div>
+                <div class="eld-clock-tile__v">05:30</div>
+              </div>
+              <div class="eld-clock-tile">
+                <div class="eld-clock-tile__k">70h Cycle</div>
+                <div class="eld-clock-tile__v">41:20</div>
+              </div>
+            </div>
+
+            <div class="scanner-foot">
+              <span>Processed on-device</span>
+              <span class="local-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Nothing uploaded
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <div class="kicker">ELD Photo Read</div>
+            <h2>Snap your ELD screen. Clocks filled in seconds.</h2>
+            <p class="lead">
+              Tired of typing four clocks by hand in a dark parking lot? Take a photo of your ELD screen or pick a screenshot from your phone.
+            </p>
+            <ul class="check-list">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Reads your clocks right on the phone</strong> — Drive, 14-hour window, Break, and Cycle.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Nothing is uploaded</strong> — your screenshot never leaves your device and never hits a server.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Zero ELD integration needed</strong> — works with any carrier-issued or personal ELD screen.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 4: FREE FOREVER
+         ======================================================================= -->
+    <section id="free-forever">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker kicker--good">Free forever</div>
+          <h2>The core tools stay free. Not a trial — free forever.</h2>
+          <p class="lead">
+            Open Clock 14 and use the dial, sleeper-split sandbox, legal exception checks, and plain-language rules for as long as you drive.
+          </p>
+        </div>
+
+        <div class="free-grid">
+          <!-- 1. Core Clock Dial -->
+          <article class="feature-card reveal">
+            <div class="feature-card__top">
+              <div class="ring-icon ring-icon--good" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12"/>
+                  <path d="M12 7v5l3 2"/>
+                </svg>
+              </div>
+              <span class="pill-tag pill-tag--good">Free forever</span>
+            </div>
+            <h3>The Core Clock Dial</h3>
+            <p>
+              One clear analog-style gauge for the limit that binds you right now — 11-hour drive, 14-hour window, 30-minute break, or 70-hour cycle — plus segmented bars for every clock underneath.
+            </p>
+            <div class="readout">
+              <span class="readout__k">Night driving view</span>
+              <span class="readout__v readout__v--good">High contrast · Zero glare</span>
+            </div>
+          </article>
+
+          <!-- 2. Split Lab (Interactive mini sleeper-split toggle!) -->
+          <article class="feature-card reveal">
+            <div class="feature-card__top">
+              <div class="ring-icon ring-icon--good" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 16h20"/>
+                  <path d="M4 16v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5"/>
+                  <path d="M4 16v3"/>
+                  <path d="M20 16v3"/>
+                  <path d="M7 9V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/>
+                </svg>
+              </div>
+              <span class="pill-tag pill-tag--good">Free forever</span>
+            </div>
+            <h3>Split Lab</h3>
+            <p>
+              Test a 7/3 or 8/2 sleeper split before you pull the brakes. Drag the rest blocks and see how much 14-hour window pauses and how much drive time comes back.
+            </p>
+            <div class="split-demo">
+              <div class="split-demo__bar-row">
+                <div class="split-toggle" role="group" aria-label="Preview sleeper split ratio">
+                  <button type="button" data-split="73" aria-pressed="true">7 / 3 Split</button>
+                  <button type="button" data-split="82" aria-pressed="false">8 / 2 Split</button>
+                </div>
+                <span class="split-demo__gain mono" id="split-gain">14h paused: 10h total</span>
+              </div>
+              <div class="split-timeline" aria-hidden="true">
+                <div class="split-seg split-seg--drive" id="seg-d1" style="flex-grow: 5"></div>
+                <div class="split-seg split-seg--off" id="seg-b1" style="flex-grow: 3"></div>
+                <div class="split-seg split-seg--drive" id="seg-d2" style="flex-grow: 6"></div>
+                <div class="split-seg split-seg--sb" id="seg-b2" style="flex-grow: 7"></div>
+              </div>
+              <div class="split-legend" id="split-legend">
+                <span><i style="background:var(--good)"></i> Drive 5h + 6h</span>
+                <span><i style="background:var(--ring)"></i> Short break 3h</span>
+                <span><i style="background:var(--sb)"></i> Sleeper 7h</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Can I Legally Use It? -->
+          <article class="feature-card reveal">
+            <div class="feature-card__top">
+              <div class="ring-icon ring-icon--good" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </div>
+              <span class="pill-tag pill-tag--good">Free forever</span>
+            </div>
+            <h3>“Can I Legally Use It?”</h3>
+            <p>
+              Quick exception sanity checks before you log something you'll have to explain at a scale house. Walks through the actual conditions in plain English:
+            </p>
+            <div class="chip-wrap">
+              <span class="chip">Adverse Driving</span>
+              <span class="chip">Personal Conveyance</span>
+              <span class="chip">Yard Move</span>
+              <span class="chip">16-Hour Big Day</span>
+              <span class="chip">Safe Haven</span>
+            </div>
+          </article>
+
+          <!-- 4. Plain Rules -->
+          <article class="feature-card reveal">
+            <div class="feature-card__top">
+              <div class="ring-icon ring-icon--good" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  <path d="M8 7h8"/>
+                  <path d="M8 11h6"/>
+                </svg>
+              </div>
+              <span class="pill-tag pill-tag--good">Free forever</span>
+            </div>
+            <h3>Plain Rules</h3>
+            <p>
+              A plain-language federal HOS reference organized by real situations — not a wall of legal jargon. Look up breaks, splits, 34-hour restarts, and cycle rules offline whenever you need a straight answer.
+            </p>
+            <div class="readout">
+              <span class="readout__k">Works without signal</span>
+              <span class="readout__v readout__v--good">49 CFR 395 · Plain English</span>
+            </div>
+            <a class="ext-link ext-link--card" href="https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-395" target="_blank" rel="noopener">Read the regulation: 49 CFR Part 395</a>
+          </article>
+        </div>
+
+        <div class="free-banner reveal">
+          <span>Core clock dial + Split Lab + “Can I Legally Use It?” + Plain Rules = Free forever.</span>
+          <a class="btn btn--sm" href="https://hossandbox.github.io/" target="_blank" rel="noopener">Open Clock 14</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 5: THE PLAN TOOLS (MY WEEK CAPSTONE + SPOTLIGHT RACK)
+         ======================================================================= -->
+    <section id="plan-tools">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Plan Tools</div>
+          <h2>Answer the hard load questions before you roll.</h2>
+          <p class="lead">
+            Eleven purpose-built HOS calculators for owner-operators and highway drivers. Free to try for 10 full Plan runs and 30 days — whichever takes longer. No credit card needed to start.
+          </p>
+        </div>
+
+        <!-- CAPSTONE: MY WEEK -->
+        <article class="capstone reveal">
+          <div>
+            <div class="kicker">Capstone planner</div>
+            <h3 class="capstone__title">My Week</h3>
+            <p class="capstone__desc">
+              Chain <strong>1 to 5 loads and your home time</strong> into one continuous week plan. See where each shift ends, when you need a 10 or a split, how your 70-hour cycle holds up across the whole week, and whether you make it home on time.
+            </p>
+            <div style="margin-top:18px; display:flex; flex-wrap:wrap; gap:8px;">
+              <span class="pill-tag pill-tag--ring">Chain 1–5 loads</span>
+              <span class="pill-tag">Home-time target</span>
+              <span class="pill-tag">Cycle &amp; recaps built in</span>
+            </div>
+          </div>
+
+          <div class="week-chain" aria-label="Sample My Week chained load timeline">
+            <div class="week-chain__head">
+              <span>Week Plan Preview</span>
+              <b>3 loads + home on time</b>
+            </div>
+            <div class="week-row">
+              <span class="week-row__day">MON</span>
+              <span class="week-row__job">Load 1 · 520 mi<small>Roll 05:00 · Drop 15:30 · 10h off</small></span>
+              <span class="week-row__hrs">59h left</span>
+            </div>
+            <div class="week-row">
+              <span class="week-row__day">TUE</span>
+              <span class="week-row__job">Load 2 · 610 mi<small>Dock delay · 7/3 split holds appt</small></span>
+              <span class="week-row__hrs">47h left</span>
+            </div>
+            <div class="week-row">
+              <span class="week-row__day">THU</span>
+              <span class="week-row__job">Load 3 · 480 mi backhaul<small>Straight run · 01:25 buffer</small></span>
+              <span class="week-row__hrs">35h left</span>
+            </div>
+            <div class="week-row week-row--home">
+              <span class="week-row__day" style="color:var(--good)">FRI</span>
+              <span class="week-row__job">Home Time<small>Legal arrival 14:40 · 34h reset ready</small></span>
+              <span class="week-row__hrs">ON TIME</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- STRONGEST EVERYDAY PLAN TOOLS -->
+        <div class="plan-grid">
+          <article class="plan-card reveal">
+            <div>
+              <div class="plan-card__head">
+                <div class="ring-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                </div>
+                <div>
+                  <h3>Can I take this load?</h3>
+                  <p>Four quick questions while dispatch or a broker is still on the line. Straight yes or no with your real buffer.</p>
+                </div>
+              </div>
+            </div>
+            <div class="readout">
+              <span class="readout__k">Answer</span>
+              <span class="readout__v readout__v--good">YES · 1h 20m buffer</span>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div>
+              <div class="plan-card__head">
+                <div class="ring-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+                </div>
+                <div>
+                  <h3>Split-sleeper rescue</h3>
+                  <p>Stuck at a slow shipper or receiver? Compares a straight 10 against a 7/3 or 8/2 split so you pick the faster legal move.</p>
+                </div>
+              </div>
+            </div>
+            <div class="readout">
+              <span class="readout__k">3h dock wait</span>
+              <span class="readout__v">7/3 beats straight 10 by 3h</span>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div>
+              <div class="plan-card__head">
+                <div class="ring-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </div>
+                <div>
+                  <h3>Do I Make It Back or Motel?</h3>
+                  <p>Gives you the exact cutoff minute to pull out and make it home legal — or tells you early to shut down and get a room.</p>
+                </div>
+              </div>
+            </div>
+            <div class="readout">
+              <span class="readout__k">Home cutoff</span>
+              <span class="readout__v readout__v--hand">Roll by 18:40</span>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div>
+              <div class="plan-card__head">
+                <div class="ring-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                </div>
+                <div>
+                  <h3>Flip My Clock</h3>
+                  <p>Switching from night runs to days — or days to nights? Maps a legal bridge to move your start window without wasting a full day.</p>
+                </div>
+              </div>
+            </div>
+            <div class="readout">
+              <span class="readout__k">Shift bridge</span>
+              <span class="readout__v">02:00 start → 07:00 start</span>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div>
+              <div class="plan-card__head">
+                <div class="ring-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                </div>
+                <div>
+                  <h3>Weekly recap vs. 34</h3>
+                  <p>Compare running on midnight recaps against parking for a 34-hour restart, so you know which puts more drive hours on the road.</p>
+                </div>
+              </div>
+            </div>
+            <div class="readout">
+              <span class="readout__k">Next 4 days</span>
+              <span class="readout__v readout__v--good">Recaps +6.5h ahead</span>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div>
+              <div class="plan-card__head">
+                <div class="ring-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+                <div>
+                  <h3>Miles Left in My 70</h3>
+                  <p>See the maximum legal miles left in your cycle before your pay-week cutoff, based on your actual average speed.</p>
+                </div>
+              </div>
+            </div>
+            <div class="readout">
+              <span class="readout__k">Before pay cutoff</span>
+              <span class="readout__v readout__v--warn">1,840 legal mi</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- ALL REMAINING PLAN TOOLS INCLUDED -->
+        <div class="more-tools reveal">
+          <div class="more-tools__title">Also included in Plan Tools (11 total)</div>
+          <div class="more-tools__grid">
+            <div class="mini-tool">
+              <span class="mini-tool__dot" aria-hidden="true"></span>
+              <div>
+                <b>When to roll &amp; PTA</b>
+                <span>Work backward from a receiver appointment to your rollout time and projected time available.</span>
+              </div>
+            </div>
+            <div class="mini-tool">
+              <span class="mini-tool__dot" aria-hidden="true"></span>
+              <div>
+                <b>Plan a run</b>
+                <span>Map out your legs, 30-minute break, and where to park for your 10 along a long trip.</span>
+              </div>
+            </div>
+            <div class="mini-tool">
+              <span class="mini-tool__dot" aria-hidden="true"></span>
+              <div>
+                <b>Stack my stops &amp; loads</b>
+                <span>Chain 2–5 stops or pre-plans together before you turn the key.</span>
+              </div>
+            </div>
+            <div class="mini-tool">
+              <span class="mini-tool__dot" aria-hidden="true"></span>
+              <div>
+                <b>Hours coming back</b>
+                <span>See your 70-hour cycle hours returning at midnight, day by day.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 6: HONEST PRICING (NO SUBSCRIPTION)
+         ======================================================================= -->
+    <section id="pricing">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Simple pricing</div>
+          <h2>Try it on real loads. Pay once if it earns a spot in your cab.</h2>
+          <p class="lead">
+            Core is free forever. Plan is $9.99, one-time — never a subscription. No credit card needed to start.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Free Forever Tier -->
+          <article class="price-card reveal">
+            <div>
+              <span class="pill-tag pill-tag--good">Free forever</span>
+              <div class="price-amount">
+                <span class="price-amount__num">$0</span>
+                <span class="price-amount__term" style="color:var(--good)">Always free</span>
+              </div>
+              <p style="margin:12px 0 0; color:var(--muted); font-size:15px;">
+                Everything you need for daily clock checks, sleeper splits, and quick rule lookups.
+              </p>
+
+              <ul class="check-list">
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ee08f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span><strong>Core clock dial</strong> (14h window, 11h drive, 30m break, 70h cycle)</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ee08f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span><strong>Split Lab</strong> (interactive 7/3 and 8/2 sleeper-split planner)</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ee08f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span><strong>“Can I Legally Use It?”</strong> exception checks</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ee08f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span><strong>Plain Rules</strong> offline HOS reference</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ee08f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span><strong>On-device ELD photo read</strong> &amp; full offline use</span>
+                </li>
+              </ul>
+            </div>
+
+            <a class="btn" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+              Open Clock 14
+            </a>
+          </article>
+
+          <!-- Plan Tools One-Time Unlock -->
+          <article class="price-card price-card--paid reveal">
+            <div>
+              <span class="pill-tag pill-tag--ring">All 11 Plan Tools</span>
+              <div class="price-amount">
+                <span class="price-amount__num">$9.99</span>
+                <span class="price-amount__term">one-time · never a subscription</span>
+              </div>
+
+              <div class="trial-box">
+                <strong>Free trial: 10 full Plan runs and 30 days — whichever takes longer.</strong>
+                No credit card needed to start. Take your time: the trial stays open until you have used at least 10 full Plan runs and 30 days have passed.
+              </div>
+
+              <ul class="check-list">
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span><strong>$9.99, one-time — never a subscription.</strong> Pay once and own every Plan tool.</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span><strong>My Week</strong> multi-load &amp; home-time planner (1–5 loads)</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span><strong>All load, split-rescue, motel, flip, recap, and miles tools</strong></span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5ccbea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span><strong>Core tools stay free forever</strong> even if you never unlock Plan.</span>
+                </li>
+              </ul>
+            </div>
+
+            <a class="btn btn--primary" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+              Open Clock 14 — Start Free Trial
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 7: PRIVACY & CLEAR RULE SCOPE
+         ======================================================================= -->
+    <section id="scope">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Privacy &amp; rule scope</div>
+          <h2>Plain facts on your data and what rules are covered.</h2>
+        </div>
+
+        <div class="privacy-grid reveal">
+          <article class="panel-card">
+            <h3 style="font-size:18px; margin-bottom:8px;">Works offline</h3>
+            <p style="margin:0; font-size:14px; color:var(--muted);">
+              Once opened on your phone, Clock 14 runs without cell service — truck stops, dead zones, mountain passes, and rural shippers.
+            </p>
+          </article>
+          <article class="panel-card">
+            <h3 style="font-size:18px; margin-bottom:8px;">Your data stays on your phone</h3>
+            <p style="margin:0; font-size:14px; color:var(--muted);">
+              Your clocks, saved loads, and ELD screenshots never leave your phone. Nothing is uploaded to a server.
+            </p>
+          </article>
+          <article class="panel-card">
+            <h3 style="font-size:18px; margin-bottom:8px;">Built for tired eyes at night</h3>
+            <p style="margin:0; font-size:14px; color:var(--muted);">
+              Deep navy background, luminous ring cues, big tabular numbers, and large thumb targets you can hit without squinting.
+            </p>
+          </article>
+        </div>
+
+        <div class="scope-box reveal">
+          <div class="kicker kicker--warn" style="margin-bottom:8px;">Rule scope</div>
+          <h3>Built for US interstate property-carrying drivers only.</h3>
+          <p>
+            Clock 14 calculates federal US Hours of Service rules for interstate property-carrying commercial motor vehicles (11-hour driving limit, 14-hour driving window, 30-minute break, 60/70-hour cycle, 34-hour restart, and 7/3 or 8/2 sleeper berth splits).
+          </p>
+          <p>
+            <strong>Not covered:</strong> Canada HOS rules, oilfield exemptions, and passenger-carrying rules are <strong>not</strong> included. Always verify compliance against your official ELD.
+          </p>
+
+          <div class="scope-tags">
+            <span class="scope-tag scope-tag--yes">✓ US Federal Interstate Property-Carrying</span>
+            <span class="scope-tag scope-tag--no">✕ Canada HOS not covered</span>
+            <span class="scope-tag scope-tag--no">✕ Oilfield rules not covered</span>
+            <span class="scope-tag scope-tag--no">✕ Passenger-carrying not covered</span>
+          </div>
+          <div class="scope-link">
+            <a class="ext-link" href="https://www.fmcsa.dot.gov/regulations/hours-of-service" target="_blank" rel="noopener">Official FMCSA hours-of-service rules</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         FINAL CTA BAND
+         ======================================================================= -->
+    <section style="padding-top: 24px;">
+      <div class="wrap">
+        <div class="closing reveal">
+          <svg class="closing__arc" viewBox="0 0 300 300" aria-hidden="true">
+            <circle cx="150" cy="150" r="126" fill="none" stroke="#5ccbea" stroke-width="10" stroke-dasharray="590 220" stroke-linecap="round" transform="rotate(135 150 150)" />
+            <circle cx="150" cy="150" r="142" fill="none" stroke="#34508a" stroke-width="2" stroke-dasharray="3 11" />
+          </svg>
+          <div class="closing__inner">
+            <img class="closing__logo" src="./icon-512.png" alt="Clock 14 logo" width="68" height="68" />
+            <h2>Keep your ELD. Plan with Clock 14.</h2>
+            <p>
+              Open it right in your phone's browser. Core is free forever, no credit card needed to start, works offline, and stays on your device.
+            </p>
+            <a class="btn btn--primary btn--lg" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+              <span>Open Clock 14</span>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </a>
+            <div class="closing__soon">Web app live now · Coming soon to iOS &amp; Android</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer__inner">
+      <div class="footer__brand-wrap">
+        <div class="footer__brand">
+          <img src="./icon-192.png" alt="" width="28" height="28" />
+          <span>Clock 14</span>
+        </div>
+        <div class="footer__copy">© 2026 Red-Eye Labs LLC</div>
+      </div>
+      <div class="footer__notes">
+        <span>Planning tool — does not replace your official ELD.</span>
+        <span>US interstate property-carrying HOS rules only.</span>
+        <span>Works offline · Nothing uploaded.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* =====================================================================
+         1. LIVE CAB CLOCK IN HEADER (LOCAL TIME, TABULAR MONO)
+         ===================================================================== */
+      var cabClockEl = document.getElementById('live-cab-clock');
+      function updateCabClock() {
+        if (!cabClockEl) return;
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        cabClockEl.textContent = hh + ':' + mm;
+      }
+      updateCabClock();
+      setInterval(updateCabClock, 15000);
+
+      /* =====================================================================
+         2. SCROLL PROGRESS RAIL & SUBTLE PARALLAX ORBS
+         ===================================================================== */
+      var rootEl = document.documentElement;
+      var tickingScroll = false;
+      function syncScroll() {
+        tickingScroll = false;
+        var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var p = Math.max(0, Math.min(1, window.scrollY / max));
+        rootEl.style.setProperty('--scroll-p', p.toFixed(4));
+      }
+      window.addEventListener('scroll', function () {
+        if (!tickingScroll) {
+          tickingScroll = true;
+          requestAnimationFrame(syncScroll);
+        }
+      }, { passive: true });
+      syncScroll();
+
+      /* =====================================================================
+         3. INTERACTIVE CLOCK 14 DIAL (EXACT 270-DEGREE ARC GEOMETRY)
+         ===================================================================== */
+      var MODES = {
+        drive: {
+          hours: 11,
+          share: 7.75 / 11,
+          label: 'You can drive',
+          time: '07:45',
+          stop: 'Stop by 04:15',
+          limit: 'Limited by 11-hour drive',
+          note: 'Break in 04:45',
+          maxLabel: '11h',
+          stroke: '#5ccbea'
+        },
+        window: {
+          hours: 14,
+          share: 10.25 / 14,
+          label: '14-hour window left',
+          time: '10:15',
+          stop: 'Window closes 06:45',
+          limit: '14-hour driving window',
+          note: '7/3 split can pause',
+          maxLabel: '14h',
+          stroke: '#5ccbea'
+        },
+        cycle: {
+          hours: 70,
+          share: 46.5 / 70,
+          label: '70-hour cycle left',
+          time: '46:30',
+          stop: '+9h 15m back at midnight',
+          limit: '70-hour / 8-day cycle',
+          note: 'Recap active',
+          maxLabel: '70h',
+          stroke: '#3ee08f'
+        }
+      };
+
+      var SIZE = 280;
+      var CX = SIZE / 2;
+      var CY = SIZE / 2;
+      var R = SIZE * 0.4;
+      var SW = SIZE * 0.05;
+
+      function polar(rad, deg) {
+        var a = (deg * Math.PI) / 180;
+        return [+(CX + rad * Math.cos(a)).toFixed(2), +(CY + rad * Math.sin(a)).toFixed(2)];
+      }
+
+      function arcPath(to) {
+        var clamped = Math.max(0.005, Math.min(1, to));
+        var start = polar(R, 135);
+        var end = polar(R, 135 + 270 * clamped);
+        var large = 270 * clamped > 180 ? 1 : 0;
+        return 'M ' + start[0] + ' ' + start[1] + ' A ' + R + ' ' + R + ' 0 ' + large + ' 1 ' + end[0] + ' ' + end[1];
+      }
+
+      var trackEl = document.getElementById('dial-track');
+      var fillEl = document.getElementById('dial-fill');
+      var ticksEl = document.getElementById('dial-ticks');
+      var capEl = document.getElementById('dial-cap');
+      var haloEl = document.getElementById('dial-cap-halo');
+      var minEl = document.getElementById('dial-min');
+      var maxEl = document.getElementById('dial-max');
+      var labelEl = document.getElementById('dial-label');
+      var timeEl = document.getElementById('dial-time');
+      var stopEl = document.getElementById('dial-stop');
+      var limitEl = document.getElementById('dial-limit');
+      var noteEl = document.getElementById('dial-note');
+
+      if (trackEl) {
+        trackEl.setAttribute('d', arcPath(1));
+        var leftPt = polar(R, 135);
+        var rightPt = polar(R, 45);
+        var scaleY = +(leftPt[1] + SW * 2.55).toFixed(2);
+        minEl.setAttribute('x', leftPt[0]);
+        minEl.setAttribute('y', scaleY);
+        maxEl.setAttribute('x', rightPt[0]);
+        maxEl.setAttribute('y', scaleY);
+      }
+
+      var currentShare = MODES.drive.share;
+      var animFrame = null;
+
+      function buildTicks(hours, share) {
+        if (!ticksEl) return;
+        ticksEl.innerHTML = '';
+        var n = hours <= 16 ? Math.max(1, Math.round(hours)) : Math.round(hours / 10);
+        for (var i = 0; i <= n; i++) {
+          var frac = i / n;
+          var deg = 135 + 270 * frac;
+          var major = n <= 11 || i === 0 || i === n || i === Math.round(n / 2);
+          var p1 = polar(R + SW * 0.95, deg);
+          var p2 = polar(R + SW * 0.95 + SIZE * (major ? 0.042 : 0.025), deg);
+          var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', p1[0]);
+          line.setAttribute('y1', p1[1]);
+          line.setAttribute('x2', p2[0]);
+          line.setAttribute('y2', p2[1]);
+          line.setAttribute('stroke-width', major ? '2.5' : '1.5');
+          if (frac <= share + 0.001) line.setAttribute('class', 'lit');
+          ticksEl.appendChild(line);
+        }
+      }
+
+      function paintDial(share, strokeColor) {
+        if (!fillEl) return;
+        fillEl.setAttribute('d', arcPath(share));
+        if (strokeColor) fillEl.style.stroke = strokeColor;
+        var tip = polar(R, 135 + 270 * share);
+        capEl.setAttribute('cx', tip[0]);
+        capEl.setAttribute('cy', tip[1]);
+        haloEl.setAttribute('cx', tip[0]);
+        haloEl.setAttribute('cy', tip[1]);
+      }
+
+      var tabButtons = document.querySelectorAll('.dial-tab');
+      var meterRows = document.querySelectorAll('.meter');
+      var activeMode = 'drive';
+      var userInteracted = false;
+
+      function setDialMode(modeKey, animate) {
+        var cfg = MODES[modeKey];
+        if (!cfg) return;
+        activeMode = modeKey;
+
+        tabButtons.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-mode') === modeKey ? 'true' : 'false');
+        });
+        meterRows.forEach(function (row) {
+          row.classList.toggle('is-on', row.getAttribute('data-meter') === modeKey);
+        });
+
+        labelEl.textContent = cfg.label;
+        timeEl.textContent = cfg.time;
+        stopEl.textContent = cfg.stop;
+        limitEl.textContent = cfg.limit;
+        noteEl.textContent = cfg.note;
+        maxEl.textContent = cfg.maxLabel;
+
+        buildTicks(cfg.hours, cfg.share);
+
+        if (!animate || prefersReduced) {
+          currentShare = cfg.share;
+          paintDial(currentShare, cfg.stroke);
+          return;
+        }
+
+        if (animFrame) cancelAnimationFrame(animFrame);
+        var from = currentShare;
+        var to = cfg.share;
+        var startTs = performance.now();
+        var duration = 420;
+
+        function step(ts) {
+          var t = Math.min(1, (ts - startTs) / duration);
+          var ease = 1 - Math.pow(1 - t, 3);
+          currentShare = from + (to - from) * ease;
+          paintDial(currentShare, cfg.stroke);
+          if (t < 1) {
+            animFrame = requestAnimationFrame(step);
+          } else {
+            animFrame = null;
+          }
+        }
+        animFrame = requestAnimationFrame(step);
+      }
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          userInteracted = true;
+          setDialMode(btn.getAttribute('data-mode'), true);
+        });
+      });
+
+      // Initial crisp draw
+      setDialMode('drive', false);
+
+      // Gentle auto-cycle between modes until the user taps one
+      if (!prefersReduced) {
+        var order = ['drive', 'window', 'cycle'];
+        var idx = 0;
+        setInterval(function () {
+          if (userInteracted) return;
+          idx = (idx + 1) % order.length;
+          setDialMode(order[idx], true);
+        }, 4200);
+      }
+
+      /* =====================================================================
+         4. SUBTLE DESKTOP 3D TILT ON HERO INSTRUMENT
+         ===================================================================== */
+      var instrumentEl = document.getElementById('hero-instrument');
+      if (instrumentEl && !prefersReduced && window.matchMedia('(hover: hover)').matches) {
+        instrumentEl.addEventListener('pointermove', function (e) {
+          var rect = instrumentEl.getBoundingClientRect();
+          var x = (e.clientX - rect.left) / rect.width - 0.5;
+          var y = (e.clientY - rect.top) / rect.height - 0.5;
+          instrumentEl.style.transform = 'rotateY(' + (x * 6).toFixed(2) + 'deg) rotateX(' + (-y * 5).toFixed(2) + 'deg)';
+        });
+        instrumentEl.addEventListener('pointerleave', function () {
+          instrumentEl.style.transform = '';
+        });
+      }
+
+      /* =====================================================================
+         5. ELD PHOTO READ SCANNER TILE HIGHLIGHT SYNC
+         ===================================================================== */
+      var eldTiles = document.querySelectorAll('#eld-clocks-demo .eld-clock-tile');
+      if (eldTiles.length && !prefersReduced) {
+        var scanIdx = 0;
+        setInterval(function () {
+          eldTiles.forEach(function (tile, i) {
+            tile.classList.toggle('is-scanned', i === scanIdx);
+          });
+          scanIdx = (scanIdx + 1) % eldTiles.length;
+        }, 950);
+      }
+
+      /* =====================================================================
+         6. INTERACTIVE MINI SPLIT LAB (7/3 vs 8/2 TOGGLE)
+         ===================================================================== */
+      var splitBtns = document.querySelectorAll('.split-toggle button');
+      var segD1 = document.getElementById('seg-d1');
+      var segB1 = document.getElementById('seg-b1');
+      var segD2 = document.getElementById('seg-d2');
+      var segB2 = document.getElementById('seg-b2');
+      var splitLegend = document.getElementById('split-legend');
+      var splitGain = document.getElementById('split-gain');
+
+      splitBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var kind = btn.getAttribute('data-split');
+          splitBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          if (kind === '82') {
+            segD1.style.flexGrow = '6';
+            segB1.style.flexGrow = '2';
+            segD2.style.flexGrow = '5';
+            segB2.style.flexGrow = '8';
+            splitGain.textContent = '14h paused: 10h total';
+            splitLegend.innerHTML =
+              '<span><i style="background:var(--good)"></i> Drive 6h + 5h</span>' +
+              '<span><i style="background:var(--ring)"></i> Short break 2h</span>' +
+              '<span><i style="background:var(--sb)"></i> Sleeper 8h</span>';
+          } else {
+            segD1.style.flexGrow = '5';
+            segB1.style.flexGrow = '3';
+            segD2.style.flexGrow = '6';
+            segB2.style.flexGrow = '7';
+            splitGain.textContent = '14h paused: 10h total';
+            splitLegend.innerHTML =
+              '<span><i style="background:var(--good)"></i> Drive 5h + 6h</span>' +
+              '<span><i style="background:var(--ring)"></i> Short break 3h</span>' +
+              '<span><i style="background:var(--sb)"></i> Sleeper 7h</span>';
+          }
+        });
+      });
+
+      /* =====================================================================
+         7. PLAN CARD CURSOR SPOTLIGHT REFLECTION (DESKTOP)
+         ===================================================================== */
+      if (!prefersReduced && window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll('.plan-card').forEach(function (card) {
+          card.addEventListener('pointermove', function (e) {
+            var rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+            card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+          });
+        });
+      }
+
+      /* =====================================================================
+         8. PROGRESSIVE SCROLL REVEALS (NEVER LEAVES CONTENT HIDDEN)
+         ===================================================================== */
+      if (!prefersReduced && 'IntersectionObserver' in window) {
+        var revealNodes = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+        function revealVisible() {
+          var cutoff = window.innerHeight * 1.04;
+          revealNodes.forEach(function (node) {
+            if (node.classList.contains('is-visible')) return;
+            var r = node.getBoundingClientRect();
+            if (r.top < cutoff) {
+              node.classList.add('is-visible');
+            }
+          });
+        }
+        // Only enable opacity reveal when the viewport actually scrolls and no deep hash is active
+        if (!window.location.hash && document.documentElement.scrollHeight > window.innerHeight * 1.15) {
+          document.documentElement.classList.add('js-reveal');
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
+
+          revealVisible();
+          revealNodes.forEach(function (node) {
+            if (!node.classList.contains('is-visible')) {
+              io.observe(node);
+            }
+          });
+          window.addEventListener('scroll', revealVisible, { passive: true });
+          window.addEventListener('hashchange', function () {
+            setTimeout(revealVisible, 60);
+            setTimeout(revealVisible, 350);
+          });
+        }
+      }
+
+      /* =====================================================================
+         9. NON-FUNCTIONAL PHONE APP PREVIEW (3 BAKED DEMO SCREENS, NO ENGINE)
+         ===================================================================== */
+      var mockViewport = document.getElementById('mock-viewport');
+      var mockTopbar = document.getElementById('mock-app-topbar');
+      var mockTabsBar = document.getElementById('mock-app-tabs');
+      var previewStatusEl = document.getElementById('preview-status-note');
+      var mockScreens = document.querySelectorAll('[data-preview-screen]');
+      var previewStepBtns = document.querySelectorAll('.preview-step[data-preview-go]');
+      var mockTabBtns = document.querySelectorAll('.mock-tab[data-preview-tab]');
+
+      var mockTrackEl = document.getElementById('mock-dial-track');
+      var mockFillEl = document.getElementById('mock-dial-fill');
+      var mockTicksEl = document.getElementById('mock-dial-ticks');
+      var mockCapEl = document.getElementById('mock-dial-cap');
+      var mockHaloEl = document.getElementById('mock-dial-halo');
+      var mockMinEl = document.getElementById('mock-dial-min');
+      var mockMaxEl = document.getElementById('mock-dial-max');
+
+      var MOCK_SIZE = 240;
+      var MOCK_CX = MOCK_SIZE / 2;
+      var MOCK_CY = MOCK_SIZE / 2;
+      var MOCK_R = MOCK_SIZE * 0.4;
+      var MOCK_SW = MOCK_SIZE * 0.05;
+      var MOCK_DEMO_SHARE = 7.75 / 11;
+      var mockDialRaf = null;
+
+      function mockPolar(rad, deg) {
+        var a = (deg * Math.PI) / 180;
+        return [+(MOCK_CX + rad * Math.cos(a)).toFixed(2), +(MOCK_CY + rad * Math.sin(a)).toFixed(2)];
+      }
+
+      function mockArcPath(to) {
+        var clamped = Math.max(0.005, Math.min(1, to));
+        var start = mockPolar(MOCK_R, 135);
+        var end = mockPolar(MOCK_R, 135 + 270 * clamped);
+        var large = 270 * clamped > 180 ? 1 : 0;
+        return 'M ' + start[0] + ' ' + start[1] + ' A ' + MOCK_R + ' ' + MOCK_R + ' 0 ' + large + ' 1 ' + end[0] + ' ' + end[1];
+      }
+
+      function paintMockDial(share) {
+        if (!mockFillEl) return;
+        mockFillEl.setAttribute('d', mockArcPath(share));
+        var tip = mockPolar(MOCK_R, 135 + 270 * share);
+        mockCapEl.setAttribute('cx', tip[0]);
+        mockCapEl.setAttribute('cy', tip[1]);
+        mockHaloEl.setAttribute('cx', tip[0]);
+        mockHaloEl.setAttribute('cy', tip[1]);
+      }
+
+      function animateMockDial() {
+        if (!mockFillEl) return;
+        if (prefersReduced) {
+          paintMockDial(MOCK_DEMO_SHARE);
+          return;
+        }
+        if (mockDialRaf) cancelAnimationFrame(mockDialRaf);
+        var from = 0.08;
+        var to = MOCK_DEMO_SHARE;
+        var startTs = performance.now();
+        var duration = 480;
+        function step(ts) {
+          var t = Math.min(1, (ts - startTs) / duration);
+          var ease = 1 - Math.pow(1 - t, 3);
+          paintMockDial(from + (to - from) * ease);
+          if (t < 1) {
+            mockDialRaf = requestAnimationFrame(step);
+          } else {
+            mockDialRaf = null;
+          }
+        }
+        mockDialRaf = requestAnimationFrame(step);
+      }
+
+      if (mockTrackEl && mockTicksEl) {
+        mockTrackEl.setAttribute('d', mockArcPath(1));
+        var mLeft = mockPolar(MOCK_R, 135);
+        var mRight = mockPolar(MOCK_R, 45);
+        var mScaleY = +(mLeft[1] + MOCK_SW * 2.55).toFixed(2);
+        mockMinEl.setAttribute('x', mLeft[0]);
+        mockMinEl.setAttribute('y', mScaleY);
+        mockMaxEl.setAttribute('x', mRight[0]);
+        mockMaxEl.setAttribute('y', mScaleY);
+
+        for (var mi = 0; mi <= 11; mi++) {
+          var mFrac = mi / 11;
+          var mDeg = 135 + 270 * mFrac;
+          var mp1 = mockPolar(MOCK_R + MOCK_SW * 0.95, mDeg);
+          var mp2 = mockPolar(MOCK_R + MOCK_SW * 0.95 + MOCK_SIZE * 0.04, mDeg);
+          var mLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          mLine.setAttribute('x1', mp1[0]);
+          mLine.setAttribute('y1', mp1[1]);
+          mLine.setAttribute('x2', mp2[0]);
+          mLine.setAttribute('y2', mp2[1]);
+          mLine.setAttribute('stroke-width', '2.2');
+          if (mFrac <= MOCK_DEMO_SHARE + 0.001) mLine.setAttribute('class', 'lit');
+          mockTicksEl.appendChild(mLine);
+        }
+        paintMockDial(MOCK_DEMO_SHARE);
+      }
+
+      var PREVIEW_HINTS = {
+        now: 'Showing Now screen (demo clocks). Tap Plan below to browse tools.',
+        plan: 'Showing Plan menu. Tap “Can I take this load?” to see a sample verdict.',
+        load: 'Showing “Can I take this load?” sample verdict. Tap ‹ Plan or Done to go back.'
+      };
+
+      function showPreviewScreen(screenId, animateDial) {
+        if (screenId !== 'now' && screenId !== 'plan' && screenId !== 'load') return;
+        var inToolRoom = screenId === 'load';
+
+        mockScreens.forEach(function (el) {
+          el.hidden = el.getAttribute('data-preview-screen') !== screenId;
+        });
+
+        if (mockTopbar) mockTopbar.hidden = inToolRoom;
+        if (mockTabsBar) mockTabsBar.hidden = inToolRoom;
+
+        previewStepBtns.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-preview-go') === screenId ? 'true' : 'false');
+        });
+
+        mockTabBtns.forEach(function (tab) {
+          var active = !inToolRoom && tab.getAttribute('data-preview-tab') === screenId;
+          tab.classList.toggle('is-on', active);
+          tab.setAttribute('aria-current', active ? 'page' : 'false');
+        });
+
+        if (mockViewport) mockViewport.scrollTop = 0;
+        if (previewStatusEl && PREVIEW_HINTS[screenId]) {
+          previewStatusEl.textContent = PREVIEW_HINTS[screenId];
+        }
+        if (screenId === 'now' && animateDial) {
+          animateMockDial();
+        }
+      }
+
+      document.querySelectorAll('[data-preview-go]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-preview-go');
+          showPreviewScreen(target, target === 'now');
+        });
+      });
+
+      document.querySelectorAll('[data-preview-noop]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var what = btn.getAttribute('data-preview-noop') || 'That control';
+          if (previewStatusEl) {
+            previewStatusEl.textContent = what + ' is live in the real app — this preview shows Now, Plan, and a sample load check.';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
