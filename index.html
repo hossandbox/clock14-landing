@@ -1783,6 +1783,48 @@
       width: 100%;
     }
 
+    .referral-strip {
+      margin-top: 18px;
+      padding: 15px 18px;
+      border-radius: var(--r-md);
+      background:
+        linear-gradient(90deg, rgba(62, 224, 143, 0.09) 0%, rgba(16, 35, 82, 0.88) 38%, rgba(11, 26, 60, 0.96) 100%);
+      border: 1px solid rgba(92, 203, 234, 0.34);
+      border-left: 3px solid var(--good);
+      box-shadow: inset 0 1px 0 var(--edge-hi), 0 12px 28px var(--drop);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .referral-strip__tag {
+      flex: none;
+    }
+
+    .referral-strip__body {
+      min-width: 0;
+    }
+
+    .referral-strip__lead {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .referral-strip__free {
+      color: var(--good);
+      font-weight: 800;
+    }
+
+    .referral-strip__terms {
+      margin: 4px 0 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
     /* =========================================================================
        SECTION 7: NIGHT CAB PRIVACY + CLEAR RULE SCOPE
        ========================================================================= */
@@ -3274,6 +3316,13 @@
       }
       .plan-grid { grid-template-columns: repeat(3, 1fr); }
       .pricing-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+      .referral-strip {
+        margin-top: 20px;
+        padding: 16px 22px;
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+      }
       .footer__inner { flex-direction: row; align-items: center; }
     }
 
@@ -3288,6 +3337,89 @@
         opacity: 1 !important;
         transform: none !important;
       }
+    }
+
+    /* Item 7(b): Smartphone-only desktop notice overlay (presentation-only) */
+    .desktop-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: rgba(4, 11, 31, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .desktop-gate-overlay[hidden] {
+      display: none !important;
+    }
+    .desktop-gate-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 28px 24px 24px;
+      border-radius: var(--r-lg);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--raised-hi) 0%, var(--panel) 100%);
+      box-shadow: 0 24px 64px var(--drop), inset 0 1px 0 var(--edge-hi);
+      text-align: center;
+      color: var(--text);
+    }
+    .desktop-gate-eyebrow {
+      margin: 0 0 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ring);
+    }
+    .desktop-gate-card h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .desktop-gate-lead {
+      margin: 0 0 18px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .desktop-gate-lead .mono {
+      font-family: var(--font-mono);
+      color: var(--link);
+    }
+    .desktop-qr-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      margin: 0 0 16px;
+      border-radius: var(--r-md);
+      background: var(--screen);
+      border: 1px solid var(--line);
+    }
+    .desktop-qr {
+      display: block;
+      width: 176px;
+      height: 176px;
+      border-radius: 6px;
+    }
+    .desktop-qr-cap {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .desktop-gate-note {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .desktop-gate-close {
+      width: 100%;
+      justify-content: center;
     }
   </style>
 </head>
@@ -3324,7 +3456,7 @@
         <a href="#scope">Rule Scope</a>
       </nav>
 
-      <a class="btn btn--primary btn--sm" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+      <a class="btn btn--primary btn--sm" href="https://hossandbox.github.io/" target="_blank" rel="noopener" data-open-clock14="1">
         Open Clock 14
       </a>
     </div>
@@ -3362,7 +3494,7 @@
           </div>
 
           <div class="hero__actions">
-            <a class="btn btn--primary btn--lg" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+            <a class="btn btn--primary btn--lg" href="https://hossandbox.github.io/" target="_blank" rel="noopener" data-open-clock14="1">
               <span>Open Clock 14</span>
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14"></path>
@@ -3487,7 +3619,7 @@
 
             <div class="promo-bezel__foot">
               <span>Press play to watch with sound — no autoplay, streams only when you hit play.</span>
-              <a class="ext-link" href="https://hossandbox.github.io/" target="_blank" rel="noopener">Open Clock 14 →</a>
+              <a class="ext-link" href="https://hossandbox.github.io/" target="_blank" rel="noopener" data-open-clock14="1">Open Clock 14 →</a>
             </div>
           </div>
         </div>
@@ -3536,7 +3668,7 @@
           </div>
 
           <div class="preview-info__cta">
-            <a class="btn btn--primary" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+            <a class="btn btn--primary" href="https://hossandbox.github.io/" target="_blank" rel="noopener" data-open-clock14="1">
               <span>Open Clock 14</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14"></path>
@@ -4159,7 +4291,7 @@
 
         <div class="free-banner reveal">
           <span>Core clock dial + Split Lab + “Can I Legally Use It?” + Plain Rules = Free forever.</span>
-          <a class="btn btn--sm" href="https://hossandbox.github.io/" target="_blank" rel="noopener">Open Clock 14</a>
+          <a class="btn btn--sm" href="https://hossandbox.github.io/" target="_blank" rel="noopener" data-open-clock14="1">Open Clock 14</a>
         </div>
       </div>
     </section>
@@ -4418,7 +4550,7 @@
               </ul>
             </div>
 
-            <a class="btn" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+            <a class="btn" href="https://hossandbox.github.io/" target="_blank" rel="noopener" data-open-clock14="1">
               Open Clock 14
             </a>
           </article>
@@ -4457,10 +4589,22 @@
               </ul>
             </div>
 
-            <a class="btn btn--primary" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+            <a class="btn btn--primary" href="https://hossandbox.github.io/" target="_blank" rel="noopener" data-open-clock14="1">
               Open Clock 14 — Start Free Trial
             </a>
           </article>
+        </div>
+
+        <div class="referral-strip reveal" role="note" aria-label="Referral launch offer">
+          <span class="pill-tag pill-tag--good referral-strip__tag">Limited-time launch offer</span>
+          <div class="referral-strip__body">
+            <p class="referral-strip__lead">
+              <strong>Get your Plan unlock <span class="referral-strip__free">FREE</span> with a referral</strong> — when a driver you refer verifies their email and starts their free trial.
+            </p>
+            <p class="referral-strip__terms">
+              First 90 days or first 500 referral unlocks, whichever comes first · One free unlock per driver.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -4535,7 +4679,7 @@
             <p>
               Open it right in your phone's browser. Core is free forever, no credit card needed to start, works offline, and stays on your device.
             </p>
-            <a class="btn btn--primary btn--lg" href="https://hossandbox.github.io/" target="_blank" rel="noopener">
+            <a class="btn btn--primary btn--lg" href="https://hossandbox.github.io/" target="_blank" rel="noopener" data-open-clock14="1">
               <span>Open Clock 14</span>
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14"></path>
@@ -4565,6 +4709,30 @@
       </div>
     </div>
   </footer>
+
+  <!-- Item 7(b): Smartphone-only notice screen for desktop browsers following "Open Clock 14" -->
+  <div id="desktop-gate-modal" class="desktop-gate-overlay" data-desktop-gate="1" role="dialog" aria-modal="true" aria-labelledby="desktop-gate-title" hidden>
+    <div class="desktop-gate-card">
+      <p class="desktop-gate-eyebrow">CLOCK 14</p>
+      <h2 id="desktop-gate-title">Clock 14 runs on your smartphone</h2>
+      <p class="desktop-gate-lead" data-desktop-gate-notice="1">
+        Clock 14 runs on your smartphone — open <b class="mono">clock14.app</b> on your phone.
+      </p>
+      <div class="desktop-qr-wrap">
+        <svg id="desktop-gate-qr" class="desktop-qr" data-desktop-qr="1" viewBox="0 0 29 29" width="176" height="176" role="img" aria-label="QR code to open clock14.app on your smartphone">
+          <rect x="0" y="0" width="29" height="29" rx="2" fill="#ffffff"></rect>
+          <path id="desktop-gate-qr-path" d="" fill="#06112e"></path>
+        </svg>
+        <span class="desktop-qr-cap">Scan with your phone camera</span>
+      </div>
+      <p class="desktop-gate-note">
+        Clock 14 is built for cab use on smartphones and cab tablets so you never juggle a separate log on a desktop computer.
+      </p>
+      <button type="button" class="btn desktop-gate-close" id="desktop-gate-close" data-desktop-gate-close="1">
+        Back to overview
+      </button>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -5070,6 +5238,105 @@
           if (previewStatusEl) {
             previewStatusEl.textContent = what + ' is live in the real app — this preview shows Now, Plan, and a sample load check.';
           }
+        });
+      });
+
+      /* =====================================================================
+         7. ITEM 7(b) — SMARTPHONE-ONLY DESKTOP GATE ON "OPEN CLOCK 14" PATH
+         ===================================================================== */
+      var QR_ROWS = [
+        '1111111010001100001111111',
+        '1000001011110110101000001',
+        '1011101011011101101011101',
+        '1011101000000100101011101',
+        '1011101011101000101011101',
+        '1000001001010000101000001',
+        '1111111010101010101111111',
+        '0000000001110111100000000',
+        '1001111110000100110010111',
+        '0010100001011111100111110',
+        '0001101011011101000101001',
+        '1111000000110100011001111',
+        '1001011101111101001100001',
+        '1111000010100111000010010',
+        '1101011001111101010011111',
+        '1011100101010000110101101',
+        '1000011100100011111110110',
+        '0000000011011111100010110',
+        '1111111011010000101010001',
+        '1000001011101010100010010',
+        '1011101011101111111110001',
+        '1011101011000011011000011',
+        '1011101000101011110011111',
+        '1000001001000010011110111',
+        '1111111011000110100001001'
+      ];
+      var qrPathEl = document.getElementById('desktop-gate-qr-path');
+      if (qrPathEl) {
+        var qrD = [];
+        for (var qy = 0; qy < QR_ROWS.length; qy++) {
+          var qrow = QR_ROWS[qy];
+          for (var qx = 0; qx < qrow.length; qx++) {
+            if (qrow.charAt(qx) === '1') qrD.push('M' + (qx + 2) + ',' + (qy + 2) + 'h1v1h-1z');
+          }
+        }
+        qrPathEl.setAttribute('d', qrD.join(''));
+      }
+
+      function isDesktopBrowser() {
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+        var n = typeof navigator !== 'undefined' ? navigator : null;
+        var ua = (n && n.userAgent) || '';
+        var maxTouch = (n && typeof n.maxTouchPoints === 'number') ? n.maxTouchPoints : 0;
+        var isTabletUa = /iPad|Tablet|PlayBook|Silk/i.test(ua)
+          || (/Android/i.test(ua) && !/Mobile/i.test(ua))
+          || (/Macintosh/i.test(ua) && maxTouch > 1);
+        if (isTabletUa) return false;
+        if (/iPhone|iPod|Android.+Mobile|Mobile/i.test(ua)) return false;
+        var finePointer = !!window.matchMedia('(pointer: fine)').matches;
+        var coarsePointer = !!window.matchMedia('(pointer: coarse)').matches;
+        var canHover = !!window.matchMedia('(hover: hover)').matches;
+        var touchPrimary = maxTouch > 0 && !finePointer;
+        return finePointer && canHover && !coarsePointer && !touchPrimary;
+      }
+
+      var gateModal = document.getElementById('desktop-gate-modal');
+      var gateCloseBtn = document.getElementById('desktop-gate-close');
+      var gateTrigger = null;
+
+      function openDesktopGate(trigger) {
+        if (!gateModal) return;
+        gateTrigger = trigger || null;
+        gateModal.hidden = false;
+        if (gateCloseBtn) gateCloseBtn.focus();
+      }
+
+      function closeDesktopGate() {
+        if (!gateModal || gateModal.hidden) return;
+        gateModal.hidden = true;
+        if (gateTrigger && typeof gateTrigger.focus === 'function') gateTrigger.focus();
+        gateTrigger = null;
+      }
+
+      if (gateCloseBtn) {
+        gateCloseBtn.addEventListener('click', closeDesktopGate);
+      }
+      if (gateModal) {
+        gateModal.addEventListener('click', function (e) {
+          if (e.target === gateModal) closeDesktopGate();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && gateModal && !gateModal.hidden) {
+          closeDesktopGate();
+        }
+      });
+
+      document.querySelectorAll('a[data-open-clock14="1"]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          if (!isDesktopBrowser()) return;
+          e.preventDefault();
+          openDesktopGate(link);
         });
       });
     })();
